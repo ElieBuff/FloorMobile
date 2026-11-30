@@ -76,10 +76,10 @@ struct ReasonPickerView: View {
     )
     // Three of the six, out of alphabetical order, to show that the list and
     // its ordering are the payload's and not the enum's.
-    for row in EnumsWire.rows(from: [
+    for row in EnumsDTO.rows(from: [
         "event": ["reason": ["VIP_EVENT", "BIRTHDAY", "FOLLOW_UP"]]
     ]) {
-        container.mainContext.insert(EnumValue(wire: row))
+        container.mainContext.insert(EnumValue(dto: row))
     }
 
     return NavigationStack {

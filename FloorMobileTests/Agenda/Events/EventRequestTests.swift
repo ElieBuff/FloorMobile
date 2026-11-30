@@ -19,8 +19,8 @@ struct EventRequestTests {
     }
 
     /// The JSON as the API will actually receive it — the same encoder
-    /// `APIClient` uses, so a key dropped here is a key dropped on the wire.
-    private static func encoded(_ request: EventWire.Request) throws -> [String: Any] {
+    /// `APIClient` uses, so a key dropped here is a key dropped from the request.
+    private static func encoded(_ request: EventDTO.Request) throws -> [String: Any] {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         let object = try JSONSerialization.jsonObject(with: try encoder.encode(request))
@@ -40,9 +40,9 @@ struct EventRequestTests {
     // MARK: - Mapping
 
     @Test("The form's fields land on the server's own names")
-    func draftMapsOntoTheWireFields() throws {
+    func draftMapsOntoTheDTOFields() throws {
         let start = try Self.moment(20, 30)
-        let request = EventWire.Request(draft: try Self.draft())
+        let request = EventDTO.Request(draft: try Self.draft())
 
         #expect(request.title == "Essayage collection automne")
         #expect(request.reason == "BACK_IN_STOCK")
@@ -64,7 +64,7 @@ struct EventRequestTests {
         var draft = try Self.draft()
         draft.meetingType = .videoCall
 
-        let json = try Self.encoded(EventWire.Request(draft: draft))
+        let json = try Self.encoded(EventDTO.Request(draft: draft))
 
         #expect(json["meetingType"] as? String == "VIDEO_CALL")
         #expect(json["type"] == nil)
@@ -76,7 +76,7 @@ struct EventRequestTests {
         draft.reminderOffset = 30
 
         let expected = try Self.moment(20, 0)
-        #expect(EventWire.Request(draft: draft).reminderDate == expected)
+        #expect(EventDTO.Request(draft: draft).reminderDate == expected)
     }
 
     @Test("No reminder, no key at all")
@@ -85,7 +85,7 @@ struct EventRequestTests {
         draft.reminderOffset = nil
         draft.note = "  "
 
-        let json = try Self.encoded(EventWire.Request(draft: draft))
+        let json = try Self.encoded(EventDTO.Request(draft: draft))
 
         #expect(json["reminderDate"] == nil)
         #expect(json["description"] == nil)
@@ -101,7 +101,7 @@ struct EventRequestTests {
         ))
         draft.title = "Essayage — reporté"
 
-        #expect(EventWire.Request(draft: draft).status == "CANCELLED")
+        #expect(EventDTO.Request(draft: draft).status == "CANCELLED")
     }
 
     /// A reason `Reason` does not know lands on `.other`, which encodes as
@@ -116,11 +116,11 @@ struct EventRequestTests {
         #expect(draft.reason == .other)
         draft.duration = 60
 
-        #expect(EventWire.Request(draft: draft).reason == "STORE_ANNIVERSARY")
+        #expect(EventDTO.Request(draft: draft).reason == "STORE_ANNIVERSARY")
 
         // But a reason actually picked in the form wins over the stored one.
         draft.reason = .birthday
-        #expect(EventWire.Request(draft: draft).reason == "BIRTHDAY")
+        #expect(EventDTO.Request(draft: draft).reason == "BIRTHDAY")
     }
 
     // MARK: - Encoded shape
@@ -134,7 +134,7 @@ struct EventRequestTests {
         ))
         draft.duration = 60
 
-        let json = try Self.encoded(EventWire.Request(draft: draft))
+        let json = try Self.encoded(EventDTO.Request(draft: draft))
 
         // Not "OTHER": the server has no such reason and rejects the request.
         #expect(json["reason"] == nil)
@@ -142,7 +142,7 @@ struct EventRequestTests {
 
     @Test("The title is sent trimmed — what was judged is what is saved")
     func titleIsSentTrimmed() throws {
-        let request = EventWire.Request(draft: try Self.draft(title: "  Essayage  "))
+        let request = EventDTO.Request(draft: try Self.draft(title: "  Essayage  "))
 
         #expect(request.title == "Essayage")
     }
@@ -153,7 +153,7 @@ struct EventRequestTests {
         var draft = try Self.draft()
         draft.clientName = "Raphaël Van den Berg"
 
-        let json = try Self.encoded(EventWire.Request(draft: draft))
+        let json = try Self.encoded(EventDTO.Request(draft: draft))
 
         #expect(json["clientId"] == nil)
         #expect(json["clientName"] == nil)
@@ -165,7 +165,7 @@ struct EventRequestTests {
 
     @Test("Dates go out as ISO 8601")
     func datesAreISO8601() throws {
-        let json = try Self.encoded(EventWire.Request(draft: try Self.draft()))
+        let json = try Self.encoded(EventDTO.Request(draft: try Self.draft()))
 
         // Europe/Paris in September is UTC+2.
         #expect(json["startDate"] as? String == "2026-09-17T18:30:00Z")

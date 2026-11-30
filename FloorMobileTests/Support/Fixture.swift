@@ -25,7 +25,7 @@ enum Fixture {
 
     /// The `enums` block of the `setup` fixture: entity → field → values.
     ///
-    /// Spelled out rather than `EnumsWire.Response`, which it is, so this file
+    /// Spelled out rather than `EnumsDTO.Response`, which it is, so this file
     /// needs no `@testable import` of its own.
     static func enums() throws -> [String: [String: [String]]] {
         struct Setup: Decodable {

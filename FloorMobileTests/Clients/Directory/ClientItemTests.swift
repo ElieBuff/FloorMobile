@@ -17,15 +17,15 @@ struct ClientItemTests {
     private static let optIns = ClientItem.OptIns(email: true, directMessage: true, call: false, wechat: false, line: false)
 
     /// A search fixture page, decoded the way `APIClient` decodes it.
-    private static func page(_ fixture: String) throws -> CursorPage<ClientWire.Response> {
-        try APIClient.makeDecoder().decode(CursorPage<ClientWire.Response>.self, from: try Fixture.data(fixture))
+    private static func page(_ fixture: String) throws -> CursorPage<ClientDTO.Response> {
+        try APIClient.makeDecoder().decode(CursorPage<ClientDTO.Response>.self, from: try Fixture.data(fixture))
     }
 
     // MARK: - From a server card
 
     @Test("A card without contacts maps onto names, store and associate, with no way to reach the client")
     func cardWithoutContactsMaps() throws {
-        let item = ClientItem(wire: try #require(try Self.page("client_search_page").items.first))
+        let item = ClientItem(dto: try #require(try Self.page("client_search_page").items.first))
 
         #expect(item.id == "01JBRAND0000000000000000A1")
         #expect(item.displayName == "Nina Larsen")
@@ -47,7 +47,7 @@ struct ClientItemTests {
     @Test("A card of the associate's own clients maps with the email and the phone too")
     func mineCardMaps() throws {
         let page = try Self.page("client_my_clients_page")
-        let item = ClientItem(wire: try #require(page.items.first))
+        let item = ClientItem(dto: try #require(page.items.first))
 
         #expect(page.nextCursor == "my-clients-cursor-2")
         #expect(item.displayName == "Aliette Martin")
@@ -63,7 +63,7 @@ struct ClientItemTests {
     func sparseCardMaps() throws {
         let items = try Self.page("client_search_page").items
         try #require(items.count > 1)
-        let item = ClientItem(wire: items[1])
+        let item = ClientItem(dto: items[1])
 
         #expect(item.displayName == nil)
         #expect(item.segment == nil)
@@ -77,7 +77,7 @@ struct ClientItemTests {
     func cardWithoutStoreMaps() throws {
         // client_sync_page2.json is a client as the BFF served it before the card, on a route the app no longer
         // calls: no store, and fields the app does not read — decoding ignores them.
-        let item = ClientItem(wire: try #require(try Self.page("client_sync_page2").items.first))
+        let item = ClientItem(dto: try #require(try Self.page("client_sync_page2").items.first))
 
         #expect(item.storeCode == "90917634296")
         #expect(item.storeName == nil)
@@ -86,16 +86,16 @@ struct ClientItemTests {
 
     @Test("The salutation, language, address and consents map onto the item as sent")
     func baseDataMaps() throws {
-        // Set on the decoded wire: no fixture copied from the BFF carries an address yet.
-        var wire = try #require(try Self.page("client_my_clients_page").items.first)
-        wire.salutation = "misses"
-        wire.preferredLanguage = "fr"
-        wire.mainAddress = ClientWire.Address(
+        // Set on the decoded DTO: no fixture copied from the BFF carries an address yet.
+        var dto = try #require(try Self.page("client_my_clients_page").items.first)
+        dto.salutation = "misses"
+        dto.preferredLanguage = "fr"
+        dto.mainAddress = ClientDTO.Address(
             street: "12 Rue Royale", postalCode: "75008", city: "Paris", state: nil, country: "FR"
         )
-        wire.optIns = ClientWire.OptIns(email: true, directMessage: false, call: true, wechat: false, line: true)
+        dto.optIns = ClientDTO.OptIns(email: true, directMessage: false, call: true, wechat: false, line: true)
 
-        let item = ClientItem(wire: wire)
+        let item = ClientItem(dto: dto)
 
         #expect(item.salutation == "misses")
         #expect(item.preferredLanguage == "fr")

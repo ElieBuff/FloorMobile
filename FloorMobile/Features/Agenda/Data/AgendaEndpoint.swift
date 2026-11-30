@@ -28,14 +28,14 @@ nonisolated extension Endpoint {
     }
 
     /// Creates a task. The created task comes back in the same shape the agenda
-    /// list serves, so one `TaskWire.Response` decodes both.
-    static func createTask(_ body: TaskWire.Request) -> Endpoint {
+    /// list serves, so one `TaskDTO.Response` decodes both.
+    static func createTask(_ body: TaskDTO.Request) -> Endpoint {
         Endpoint(path: "task", method: .post, body: body)
     }
 
     /// Replaces a task: a `PUT` of the whole task, not a patch — whatever the
     /// body carries is what the task becomes.
-    static func updateTask(id: String, body: TaskWire.Request) -> Endpoint {
+    static func updateTask(id: String, body: TaskDTO.Request) -> Endpoint {
         Endpoint(path: "task/\(id)", method: .put, body: body)
     }
 
@@ -45,7 +45,7 @@ nonisolated extension Endpoint {
     ///
     /// The body is a dictionary rather than a request type: one field, written
     /// in one place, and the route's schema is strict — a spare key is a
-    /// rejected request. `TaskWire.Request` earns its type by mapping six fields
+    /// rejected request. `TaskDTO.Request` earns its type by mapping six fields
     /// off a draft; there is nothing here to map.
     static func updateTaskStatus(id: String, status: String) -> Endpoint {
         Endpoint(
@@ -56,13 +56,13 @@ nonisolated extension Endpoint {
     }
 
     /// Books an appointment. The created event comes back in the same shape the
-    /// agenda serves, so one `EventWire.Response` decodes both.
-    static func createEvent(_ body: EventWire.Request) -> Endpoint {
+    /// agenda serves, so one `EventDTO.Response` decodes both.
+    static func createEvent(_ body: EventDTO.Request) -> Endpoint {
         Endpoint(path: "event", method: .post, body: body)
     }
 
     /// Replaces an appointment — a `PUT` of the whole event, not a patch.
-    static func updateEvent(id: String, body: EventWire.Request) -> Endpoint {
+    static func updateEvent(id: String, body: EventDTO.Request) -> Endpoint {
         Endpoint(path: "event/\(id)", method: .put, body: body)
     }
 }

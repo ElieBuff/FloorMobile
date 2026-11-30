@@ -28,15 +28,15 @@ run="xcodebuild -project FloorMobile.xcodeproj -scheme \"FloorMobile Dev\" -dest
 # The isolated build and the unit tests.
 expect allow "$run/tour1-build.xcresult -quiet build"
 expect allow "$run/tour1-tests.xcresult -quiet -only-testing:FloorMobileTests test"
-expect allow "$run/tour2-tests.xcresult -quiet -only-testing:FloorMobileTests/ClientWireTests test"
-expect allow "$run/tour2-tests.2.xcresult -quiet -only-testing:FloorMobileTests/ClientWireTests -only-testing:FloorMobileTests/ClientServiceTests test"
-expect allow "$run/t3.xcresult -quiet '-only-testing:FloorMobileTests/ClientWireTests/pageDecodes()' test"
-expect allow "$run/t4.xcresult -quiet -only-testing:'FloorMobileTests/ClientWireTests/decodes(fixture:)' test"
+expect allow "$run/tour2-tests.xcresult -quiet -only-testing:FloorMobileTests/ClientDTOTests test"
+expect allow "$run/tour2-tests.2.xcresult -quiet -only-testing:FloorMobileTests/ClientDTOTests -only-testing:FloorMobileTests/ClientServiceTests test"
+expect allow "$run/t3.xcresult -quiet '-only-testing:FloorMobileTests/ClientDTOTests/pageDecodes()' test"
+expect allow "$run/t4.xcresult -quiet -only-testing:'FloorMobileTests/ClientDTOTests/decodes(fixture:)' test"
 # Reading the results, the repos and the simulators.
 expect allow "xcrun xcresulttool get test-results summary --path /tmp/floormobile-qa/tour1-tests.xcresult"
 expect allow "xcrun xcresulttool get test-results tests --compact --path /tmp/floormobile-qa/tour1-tests.xcresult"
 expect allow "xcrun xcresulttool get build-results --path /tmp/floormobile-qa/tour1-build.xcresult"
-expect allow "xcrun xcresulttool get test-results test-details --test-id 'ClientWireTests/pageDecodes()' --path /tmp/floormobile-qa/tour1-tests.xcresult"
+expect allow "xcrun xcresulttool get test-results test-details --test-id 'ClientDTOTests/pageDecodes()' --path /tmp/floormobile-qa/tour1-tests.xcresult"
 expect allow 'git diff 1a2b 3c4d -- FloorMobile/'
 expect allow 'git status --porcelain'
 expect allow 'git log --oneline -5'
@@ -52,7 +52,7 @@ expect refuse "$run/x.xcresult -quiet -only-testing:FloorMobileUITests test"
 expect refuse "$run/x.xcresult -quiet -only-testing:FloorMobileUITests/LoginJourneyTests test"
 expect refuse "$run/x.xcresult -quiet test"
 # A test function unquoted: the shell would read its parentheses.
-expect refuse "$run/x.xcresult -quiet -only-testing:FloorMobileTests/ClientWireTests/pageDecodes() test"
+expect refuse "$run/x.xcresult -quiet -only-testing:FloorMobileTests/ClientDTOTests/pageDecodes() test"
 # Another build: clean, archive, another scheme, simulator, DerivedData or bundle place, provisioning.
 expect refuse "$run/x.xcresult -quiet clean build"
 expect refuse "$run/x.xcresult -quiet build -allowProvisioningUpdates"

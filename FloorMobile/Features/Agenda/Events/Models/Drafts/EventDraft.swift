@@ -7,7 +7,7 @@ import Foundation
 
 /// An appointment being composed or edited, before anything is sent anywhere.
 /// The event counterpart of `TaskDraft`, and there for the same reasons: it is
-/// what `EventComposerView` gathers, what `EventWire.Request` is built from, and it
+/// what `EventComposerView` gathers, what `EventDTO.Request` is built from, and it
 /// carries the server-owned fields the form does not show (`id`, `status`, an
 /// unknown `reason`) so a save cannot erase them.
 ///

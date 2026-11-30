@@ -236,13 +236,13 @@ struct EventComposerView: View {
         for: EnumValue.self, AgendaEvent.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
-    for row in EnumsWire.rows(from: [
+    for row in EnumsDTO.rows(from: [
         "event": [
             "reason": ["BIRTHDAY", "BACK_IN_STOCK", "COLLECTION_LAUNCH", "VIP_EVENT", "FOLLOW_UP", "WISHLIST_AVAILABLE"],
             "meetingType": ["IN_PERSON", "VIDEO_CALL"]
         ]
     ]) {
-        container.mainContext.insert(EnumValue(wire: row))
+        container.mainContext.insert(EnumValue(dto: row))
     }
 
     // Saving needs the session and the services, injected at the root in the app.

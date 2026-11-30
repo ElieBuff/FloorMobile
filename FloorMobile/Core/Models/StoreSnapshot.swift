@@ -19,7 +19,7 @@ nonisolated struct StoreSnapshot: Codable, Sendable, Equatable {
         self.storeCode = storeCode
     }
 
-    init(wire: StoreSnapshotWire) {
-        self.init(id: wire.id, name: wire.name, storeCode: wire.storeCode)
+    init(dto: StoreSnapshotDTO) {
+        self.init(id: dto.id, name: dto.name, storeCode: dto.storeCode)
     }
 }

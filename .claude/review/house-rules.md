@@ -8,8 +8,8 @@ agent.
 These rules summarize the project's own; the sources stay the reference, and both reviewers read them too:
 `.claude/skills/floor-dev/SKILL.md` (architecture, folders, naming), `.claude/skills/swiftui-testing/SKILL.md` (tests)
 and, for the sections a change touches, `ARCHITECTURE-CIBLE.md`. Where `ARCHITECTURE-CIBLE.md` and `floor-dev`
-disagree, `floor-dev` is the current rule (`ARCHITECTURE-CIBLE.md` still describes DTOs only for a twisted API, a flat
-Agenda, GitHub Actions, `.appErrorAlert`: all superseded).
+disagree, `floor-dev` is the current rule (`ARCHITECTURE-CIBLE.md` still describes DTOs only for a twisted API —
+superseded by the DTO → model → view rule below —, a flat Agenda, GitHub Actions, `.appErrorAlert`: all superseded).
 
 ## Architecture and code quality
 
@@ -25,7 +25,7 @@ provide (`TaskActions` documents why it does). Copying the closest precedent is 
 
 **The right place.**
 - A feature is `Features/<Feature>/{Data,Models,Views}` — three folders, not one more. `Data/` holds the endpoint,
-  the service and the wire types; `Models/` what the data *is* and every rule about the data testable without a view
+  the service and the DTOs; `Models/` what the data *is* and every rule about the data testable without a view
   (with `Models/Enums/` and `Models/Drafts/` past half a dozen files); `Views/` the views (`Components/`, `Sections/`,
   `Details/`, `Pickers/`). How a screen moves — how far a page has scrolled, how a header folds — is not data: it
   sits with the views that read it, and the pieces of one part of a screen in `Views/Components/<Part>/`, its
@@ -36,7 +36,7 @@ provide (`TaskActions` documents why it does). Copying the closest precedent is 
   `Clients/SearchOptions/` does for the sorts and filters of "My Clients", and `Clients/Profile/` for a client's
   profile — never one folder per screen. Tests
   follow the same tree in `FloorMobileTests/`.
-- Shared foundations go in `Core/`: `Networking/` (with `Networking/Wire/` for wire fragments several responses
+- Shared foundations go in `Core/`: `Networking/` (with `Networking/DTO/` for DTO fragments several responses
   embed), `Models/` (shared value snapshots: `ClientSnapshot`, `StoreSnapshot`…), `Extensions/`, `Auth/`,
   `Persistence/`, `Enums/`, `Sync/`. Components that speak no feature's vocabulary go in `DesignSystem/<Component>/`,
   one folder per component named after it; the only family folders are `Tokens/`, `Fields/` and `Motion/`.
@@ -54,12 +54,12 @@ extension is `nonisolated` like its type, unless it reads main-actor labels: the
 main actor, and says so. Never make another type's labels `nonisolated` just to read them from a struct. Screen-state
 types (`@Observable`) are out of scope.
 
-**Wire → model → view, one exception.** Server JSON is decoded into a wire type in `Data/Wire/`, converted by
-`init(wire:)`, and views see only the model. One `<Model>Wire.swift` per local model, an `enum` namespace holding
+**DTO → model → view, one exception.** Server JSON is decoded into a DTO in `Data/DTO/`, converted by
+`init(dto:)`, and views see only the model. One `<Model>DTO.swift` per local model, an `enum` namespace holding
 `Response` and, if the app writes, `Request` — two types, never one shared `Codable`. A model built from a
-shared wire fragment has no wire file: its `init(wire:)` lives in its own file (`StoreSnapshot.init(wire:)`). A
-server answer that is not stored is converted to a value all the same (`ClientItem`, read in `ClientWire.swift`). A
-service returns models or values, never a page of wire types. The exception: a value the app carries without ever
+shared DTO fragment has no DTO file: its `init(dto:)` lives in its own file (`StoreSnapshot.init(dto:)`). A
+server answer that is not stored is converted to a value all the same (`ClientItem`, read in `ClientDTO.swift`). A
+service returns models or values, never a page of DTOs. The exception: a value the app carries without ever
 interpreting it — a filter's condition from a sentence (`client/text-filters`), kept as `JSONValue`
 (`Core/Networking/JSONValue.swift`) until the search, only compared whole with another (`ClientFilterDraft.apply`) —
 stays as it came, in the model too (`ClientTextFilter.condition`).
@@ -82,8 +82,8 @@ feature. A feature never imports another feature's views: what two features shar
 `DesignSystem/`.
 
 **A new local entity** (a `@Model` the app stores) touches, all together: its `@Model` (`Syncable` with
-`@Attribute(.unique) var id` and `syncToken` when it is refreshed by mark-and-sweep); its `<Model>Wire.swift` with
-`init(wire:)`; an `Endpoint` static func; a service method (`ModelContext.refresh`, `replace` for a set sent whole,
+`@Attribute(.unique) var id` and `syncToken` when it is refreshed by mark-and-sweep); its `<Model>DTO.swift` with
+`init(dto:)`; an `Endpoint` static func; a service method (`ModelContext.refresh`, `replace` for a set sent whole,
 `store(_:as:)` for writes);
 `FloorSchemaV1.models`; `LocalStore.erase` **and** both lists of `LocalStoreTests` (they are hand-mirrored, nothing
 cross-checks them); `AppServices` if it gets a service; the preview containers that list every model
@@ -105,7 +105,7 @@ they are read from the server and kept nowhere on the device — a plan that sto
   actor (the default isolation is `MainActor`).
 - Errors as `AppError` with a user message, shown with `.floorAlert`; no `try?` on a call whose failure must show.
 - Forbidden even if EmeriaMobile had them: ViewModels, UseCases, Repository protocol + impl, generic DataSources,
-  systematic DTOs, DI containers.
+  the DTO → Domain entity → SwiftData entity chain (two conversions per model), DI containers.
 - A small surface, no duplication, no dead code, no "temporary" branch without an owner. Names that say what the
   thing does. Readable beats clever.
 - A class or a view is not made more complicated than it needs (the user's rule, 2026-11-22): no constant,
@@ -163,7 +163,7 @@ such cost. In both cases, the evidence is the existing code or the `floor-dev` r
   (`../FloorPlatform/floor/mobile/bff`); the app does not send filter parameters the server should hard-code.
 - **The server contract, field by field.** The BFF routes declare their responses as `z.any()`: the real shape is the
   select in `../FloorPlatform/floor/packages/types/src/select/*.select.ts`, and write bodies are the strict schemas in
-  `../FloorPlatform/floor/packages/types/src/schemas/`. A wire type is checked against those, not against the route.
+  `../FloorPlatform/floor/packages/types/src/schemas/`. A DTO is checked against those, not against the route.
   Fixtures are copied from real responses, never invented. A change that needs the server to change says so and
   names the change.
 - **Client search.** The server searches, typos and all. The Clients tab always asks it first:

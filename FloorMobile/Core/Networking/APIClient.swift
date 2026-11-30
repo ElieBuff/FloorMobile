@@ -81,7 +81,7 @@ nonisolated struct APIClient: Sendable {
                 "Decoding \(Response.self, privacy: .public) failed: \(Self.describe(error), privacy: .public)"
             )
             // Full, explicit decoding error (kind, coding path, debug description,
-            // underlying error) for diagnosing an API/wire-type mismatch.
+            // underlying error) for diagnosing an API/DTO mismatch.
             AppLog.network.debug(
                 "Decoding \(Response.self, privacy: .public) error detail: \(String(reflecting: error), privacy: .public)"
             )
@@ -254,7 +254,7 @@ nonisolated struct APIClient: Sendable {
     /// it was actually built, and the JSON body as it will actually be sent.
     ///
     /// Read off the `URLRequest` rather than off the `Endpoint`, so the log
-    /// shows what goes on the wire instead of a second, possibly different,
+    /// shows what goes over the network instead of a second, possibly different,
     /// encoding of it. The `Authorization` header is deliberately absent — a
     /// token has no business in a log, ever.
     ///

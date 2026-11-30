@@ -40,7 +40,7 @@ nonisolated enum AgendaPresentation: Hashable, Identifiable {
 /// second modal over itself.
 ///
 /// One view for every caller, so Home and the agenda open the same thing by the
-/// same path — and a case added above is wired once, right here, where leaving
+/// same path — and a case added above is handled once, right here, where leaving
 /// it out will not compile. `date` seeds the composers, and is the only way the
 /// callers differ: the agenda creates on the day it is showing, Home on today.
 struct AgendaPresentationScreen: View {

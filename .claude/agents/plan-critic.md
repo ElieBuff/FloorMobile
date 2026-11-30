@@ -25,7 +25,7 @@ Read these first, every time — they are the reference you judge against, and t
 - `.claude/review/house-rules.md` — the architecture and code-quality questions (native first, the right place, reuse,
   documentation, the screen), the house rules and the plausible-cases rule you share with `qa-reviewer`, who reviews
   the code once the plan is implemented.
-- `.claude/skills/floor-dev/SKILL.md` — architecture (Model-View, folders, `@Model` shape, wire → model → view,
+- `.claude/skills/floor-dev/SKILL.md` — architecture (Model-View, folders, `@Model` shape, DTO → model → view,
   services, naming, auth).
 - `.claude/skills/swiftui-testing/SKILL.md` — what to test and how.
 - `ARCHITECTURE-CIBLE.md` — the sections the plan touches.
@@ -59,7 +59,7 @@ You do not receive the planner's reasoning on purpose: judge the plan as a colle
    - Network and auth: one `AuthManager`, errors as `AppError`, no `try?` on a call whose failure must show.
    - Offline: what the screen shows without network, and what it must not pretend.
 4. **House rules** (in the shared file).
-5. **Tests.** Every new `@Model` logic, `@Observable`, service, wire decoding and SwiftData query ships with Swift
+5. **Tests.** Every new `@Model` logic, `@Observable`, service, DTO decoding and SwiftData query ships with Swift
    Testing tests, in-memory container, JSON fixtures, network cut through `URLProtocol` — written with the code.
    They are **run at the end of the feature**, not at every step: a plan that runs the suite after each step is a
    finding; a build after each step is welcome. The "Tests" section names the suites of the feature
@@ -67,7 +67,7 @@ You do not receive the planner's reasoning on purpose: judge the plan as a colle
 6. **The screen** (in the shared file): localized strings, the app's colours and tokens as they really are, Dynamic
    Type, accessibility, empty / loading / error states.
 7. **Architecture and code quality.** The shared file's questions: native first, the right place, the shape of a
-   `@Model`, wire → model → view, reuse, a new local entity, clean and documented. A plan describes structure, not
+   `@Model`, DTO → model → view, reuse, a new local entity, clean and documented. A plan describes structure, not
    code: judge each type and view by what the plan says of it. It is the part the user cares about most.
 8. **Simplicity.** Is there a simpler way that meets the request? A type, a file or a parameter without added value?
 9. **The QA line.** The box's "QA proposé" line follows the rule in `.claude/skills/qa-review/SKILL.md` (Choosing the

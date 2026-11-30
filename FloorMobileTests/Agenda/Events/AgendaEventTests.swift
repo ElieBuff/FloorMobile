@@ -37,18 +37,18 @@ struct AgendaEventTests {
         )
     }
 
-    // MARK: - Wire format & mapping
+    // MARK: - DTO & mapping
 
     @Test("Decodes a page and flattens people and store into the model")
-    func mapsFromWire() throws {
+    func mapsFromDTO() throws {
         let page = try APIClient.makeDecoder()
-            .decode(CursorPage<EventWire.Response>.self, from: Fixture.data("event_agenda_page1"))
+            .decode(CursorPage<EventDTO.Response>.self, from: Fixture.data("event_agenda_page1"))
 
         #expect(page.hasMore)
         #expect(page.nextCursor == "cursor-2")
 
-        let wire = try #require(page.items.first)
-        let event = AgendaEvent(wire: wire)
+        let dto = try #require(page.items.first)
+        let event = AgendaEvent(dto: dto)
 
         #expect(event.id == "01M2FQ54RZ39T1TDG4E8YJWCS0")
         #expect(event.statusRaw == "PLANNED")
@@ -90,8 +90,8 @@ struct AgendaEventTests {
         }
         """.utf8)
 
-        let wire = try APIClient.makeDecoder().decode(EventWire.Response.self, from: json)
-        let event = AgendaEvent(wire: wire)
+        let dto = try APIClient.makeDecoder().decode(EventDTO.Response.self, from: json)
+        let event = AgendaEvent(dto: dto)
 
         #expect(event.reasonRaw == nil)
         #expect(event.reason == .other)

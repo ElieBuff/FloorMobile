@@ -16,7 +16,7 @@ struct EnumValueTests {
     func flattensPayload() throws {
         let payload = try Fixture.enums()
 
-        let rows = EnumsWire.rows(from: payload)
+        let rows = EnumsDTO.rows(from: payload)
 
         // One row per value, nothing lost and nothing invented.
         let valueCount = try Fixture.enumsValueCount()
@@ -40,9 +40,9 @@ struct EnumValueTests {
     @Test("An entity or field the app knows nothing about still lands in the store")
     func carriesUnknownFields() throws {
         let json = Data(#"{"client": {"segment": ["VIC", "GOLD"]}}"#.utf8)
-        let payload = try JSONDecoder().decode(EnumsWire.Response.self, from: json)
+        let payload = try JSONDecoder().decode(EnumsDTO.Response.self, from: json)
 
-        let rows = EnumsWire.rows(from: payload)
+        let rows = EnumsDTO.rows(from: payload)
 
         #expect(rows.map(\.value) == ["VIC", "GOLD"])
         #expect(rows.allSatisfy { $0.entityName == "client" && $0.field == "segment" })
@@ -70,9 +70,9 @@ struct EnumValueTests {
     @Test("A field's stored values become the enum a picker offers, in the server's order")
     func resolvesToLocalEnum() throws {
         let payload = try Fixture.enums()
-        let options = EnumsWire.rows(from: payload)
+        let options = EnumsDTO.rows(from: payload)
             .filter { $0.entityName == "event" && $0.field == "meetingType" }
-            .map(EnumValue.init(wire:))
+            .map(EnumValue.init(dto:))
 
         #expect(options.resolved(fallback: MeetingType.selectable) == [.inPerson, .videoCall])
     }

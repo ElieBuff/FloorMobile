@@ -127,7 +127,7 @@ In this order:
    - No comment that paraphrases the code, no history; in English, in the tone and density of the file.
    - The rest of "clean": one type per file, no duplication, no dead code, names that say what the thing does,
      nothing forbidden (ViewModel, UseCase, Repository, `.shared`, Combine, `DispatchQueue`).
-5. **Tests.** Every new `@Model` logic, `@Observable`, service, wire decoding and SwiftData query ships with Swift
+5. **Tests.** Every new `@Model` logic, `@Observable`, service, DTO decoding and SwiftData query ships with Swift
    Testing tests: at least its main logic and one error case. Would each test fail if the code were wrong? Fixtures
    copied from real responses; in-memory container, one per test, with the explicit model list; network cut through
    `MockURLProtocol`; `now: Date` injected, never `Date()` in logic; no `body` of a view tested. The build and the

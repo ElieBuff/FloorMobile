@@ -7,19 +7,19 @@ import Foundation
 import Testing
 @testable import FloorMobile
 
-@Suite("AgendaTask wire format & mapping")
+@Suite("AgendaTask DTO & mapping")
 struct AgendaTaskTests {
 
     @Test("Decodes a page and flattens people and store into the model")
     func mapsFromDTO() throws {
         let page = try APIClient.makeDecoder()
-            .decode(CursorPage<TaskWire.Response>.self, from: Fixture.data("task_agenda_page1"))
+            .decode(CursorPage<TaskDTO.Response>.self, from: Fixture.data("task_agenda_page1"))
 
         #expect(!page.hasMore)
         #expect(page.nextCursor == nil)
 
-        let wire = try #require(page.items.first)
-        let task = AgendaTask(wire: wire)
+        let dto = try #require(page.items.first)
+        let task = AgendaTask(dto: dto)
 
         #expect(task.id == "01M2FVMQ0HZN3Y1JMCMYD4PS3M")
         #expect(task.statusRaw == "TO_DO")
@@ -48,8 +48,8 @@ struct AgendaTaskTests {
         }
         """.utf8)
 
-        let wire = try APIClient.makeDecoder().decode(TaskWire.Response.self, from: json)
-        let task = AgendaTask(wire: wire)
+        let dto = try APIClient.makeDecoder().decode(TaskDTO.Response.self, from: json)
+        let task = AgendaTask(dto: dto)
 
         #expect(task.reasonRaw == nil)
         #expect(task.reason == .other)

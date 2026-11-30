@@ -6,7 +6,7 @@
 import Foundation
 
 /// What the associate applied to the search (`client/search`'s `filters`,
-/// `ClientFilterChoiceWire`): one of the tenant's filter values, or a filter a
+/// `ClientFilterChoiceDTO`): one of the tenant's filter values, or a filter a
 /// sentence described (`client/text-filters`), sent back whole.
 nonisolated enum ClientFilterChoice: Hashable, Sendable {
     /// One of the tenant's filter values (`ClientFilterValue`), by its `ref`,

@@ -18,8 +18,8 @@ struct TaskStatusTests {
     /// Spelled out rather than derived: these strings are the server's, and a
     /// test that reuses `rawValue` to check `rawValue` would pass through a
     /// rename that breaks every request.
-    @Test("The wire spellings are the server's own")
-    func wireSpellings() {
+    @Test("The spellings are the server's own")
+    func serverSpellings() {
         #expect(TaskStatus(raw: "TO_DO") == .toDo)
         #expect(TaskStatus(raw: "COMPLETED") == .completed)
         #expect(TaskStatus(raw: "CANCELED") == .canceled)
@@ -61,7 +61,7 @@ struct TaskStatusTests {
     /// The order is the one the query's `IN` clause is built from, so it is
     /// pinned: `listed` is a stored constant, not a filter over `allCases`.
     @Test("The listed statuses carry the server's spellings")
-    func listedCarriesWireSpellings() {
+    func listedCarriesServerSpellings() {
         #expect(TaskStatus.listed.map(\.rawValue) == ["TO_DO", "COMPLETED"])
     }
 

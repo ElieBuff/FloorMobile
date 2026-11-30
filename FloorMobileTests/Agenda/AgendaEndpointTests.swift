@@ -10,8 +10,8 @@ import Testing
 @Suite("Agenda endpoints")
 struct AgendaEndpointTests {
 
-    private static func request() -> TaskWire.Request {
-        TaskWire.Request(draft: TaskDraft(day: Date(timeIntervalSince1970: 0)))
+    private static func request() -> TaskDTO.Request {
+        TaskDTO.Request(draft: TaskDraft(day: Date(timeIntervalSince1970: 0)))
     }
 
     @Test("Creating a task: a POST on the collection, with a body")
@@ -59,7 +59,7 @@ struct AgendaEndpointTests {
 
     @Test("Booking an appointment: a POST on the collection, with a body")
     func createEventEndpoint() {
-        let endpoint = Endpoint.createEvent(EventWire.Request(draft: EventDraft(day: Date(timeIntervalSince1970: 0))))
+        let endpoint = Endpoint.createEvent(EventDTO.Request(draft: EventDraft(day: Date(timeIntervalSince1970: 0))))
 
         #expect(endpoint.path == "event")
         #expect(endpoint.method == .post)
@@ -71,7 +71,7 @@ struct AgendaEndpointTests {
     func updateEventEndpoint() {
         let endpoint = Endpoint.updateEvent(
             id: "01M344H8YBXQ7VQ6ZJ0P4KTR2C",
-            body: EventWire.Request(draft: EventDraft(day: Date(timeIntervalSince1970: 0)))
+            body: EventDTO.Request(draft: EventDraft(day: Date(timeIntervalSince1970: 0)))
         )
 
         #expect(endpoint.path == "event/01M344H8YBXQ7VQ6ZJ0P4KTR2C")

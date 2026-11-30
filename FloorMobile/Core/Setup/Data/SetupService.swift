@@ -29,35 +29,35 @@ actor SetupService {
     /// associate.
     @discardableResult
     func synchronize(using client: APIClient) async throws -> (associate: SalesAssociateSnapshot, store: StoreSnapshot?)? {
-        let setup: SetupWire.Response = try await client.send(.setup())
+        let setup: SetupDTO.Response = try await client.send(.setup())
         try saveVocabulary(setup.enums)
         try saveFilters(setup.clientConfiguration.filters)
         try saveSorts(setup.clientConfiguration.sorts)
         try saveSegments(setup.clientConfiguration.segments)
         return setup.salesAssociate.map {
-            (SalesAssociateSnapshot(wire: $0.snapshot), $0.primaryStore.map(StoreSnapshot.init(wire:)))
+            (SalesAssociateSnapshot(dto: $0.snapshot), $0.primaryStore.map(StoreSnapshot.init(dto:)))
         }
     }
 
     // MARK: - Blocks
 
-    private func saveVocabulary(_ payload: EnumsWire.Response) throws {
-        try modelContext.replace(with: EnumsWire.rows(from: payload).map(EnumValue.init(wire:)))
+    private func saveVocabulary(_ payload: EnumsDTO.Response) throws {
+        try modelContext.replace(with: EnumsDTO.rows(from: payload).map(EnumValue.init(dto:)))
     }
 
     /// The filters' rank is their place in the block.
-    private func saveFilters(_ filters: [ClientFilterWire.Response]) throws {
-        try modelContext.replace(with: filters.enumerated().map { ClientFilter(wire: $1, rank: $0) })
+    private func saveFilters(_ filters: [ClientFilterDTO.Response]) throws {
+        try modelContext.replace(with: filters.enumerated().map { ClientFilter(dto: $1, rank: $0) })
     }
 
     /// The sorts' rank is the server's `position`, whatever order the block
     /// lists them in.
-    private func saveSorts(_ sorts: [ClientSortWire.Response]) throws {
-        try modelContext.replace(with: sorts.map(ClientSort.init(wire:)))
+    private func saveSorts(_ sorts: [ClientSortDTO.Response]) throws {
+        try modelContext.replace(with: sorts.map(ClientSort.init(dto:)))
     }
 
     /// The segments' rank is their place in the block, the brand's order.
-    private func saveSegments(_ segments: [ClientSegmentWire.Response]) throws {
-        try modelContext.replace(with: segments.enumerated().map { ClientSegment(wire: $1, rank: $0) })
+    private func saveSegments(_ segments: [ClientSegmentDTO.Response]) throws {
+        try modelContext.replace(with: segments.enumerated().map { ClientSegment(dto: $1, rank: $0) })
     }
 }

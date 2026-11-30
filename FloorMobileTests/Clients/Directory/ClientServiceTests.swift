@@ -365,8 +365,8 @@ struct ClientServiceTests {
     /// server, taken from a `GET client/recent` answer (17/11): the same
     /// card (`clientCardResponseSchema`), without its `lastViewedAt`.
     private static func details() throws -> ClientItem {
-        ClientItem(wire: try APIClient.makeDecoder().decode(
-            ClientWire.Response.self, from: try Fixture.data("client_details")
+        ClientItem(dto: try APIClient.makeDecoder().decode(
+            ClientDTO.Response.self, from: try Fixture.data("client_details")
         ))
     }
 
@@ -374,7 +374,7 @@ struct ClientServiceTests {
     func updateEndpoint() {
         let endpoint = Endpoint.updateClient(
             id: "c1",
-            body: ClientWire.Request(edited: ClientItem(id: "c1"), original: ClientItem(id: "c1"), signature: nil)
+            body: ClientDTO.Request(edited: ClientItem(id: "c1"), original: ClientItem(id: "c1"), signature: nil)
         )
 
         #expect(endpoint.path == "client/c1")

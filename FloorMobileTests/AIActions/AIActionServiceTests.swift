@@ -28,7 +28,7 @@ struct AIActionServiceTests {
 
         try await AIActionService(modelContainer: container).synchronizePending(using: client)
 
-        // The sync hit the endpoint we expose, and the wire row became a model.
+        // The sync hit the endpoint we expose, and the DTO row became a model.
         #expect(requestedPath.withLock { $0 }?.hasSuffix("ai-action/pending") == true)
         let actions = try ModelContext(container).fetch(FetchDescriptor<AIAction>())
         #expect(actions.count == 1)

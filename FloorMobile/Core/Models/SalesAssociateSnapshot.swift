@@ -8,7 +8,7 @@ import Foundation
 /// A sales associate embedded in a `@Model` for display: a few of their
 /// fields, copied as they were at the last sync, and stored as a SwiftData
 /// composite attribute (hence `Codable` — for the store, not the network: it
-/// comes off the wire as a `SalesAssociateSnapshotWire`). Its members can't be
+/// arrives as a `SalesAssociateSnapshotDTO`). Its members can't be
 /// used in a `@Query` predicate — hoist a field to the model's top level to
 /// filter or sort on it.
 ///
@@ -30,10 +30,10 @@ nonisolated struct SalesAssociateSnapshot: Codable, Sendable, Equatable {
         self.preferredLanguage = preferredLanguage
     }
 
-    init(wire: SalesAssociateSnapshotWire) {
+    init(dto: SalesAssociateSnapshotDTO) {
         self.init(
-            id: wire.id, firstName: wire.firstName, lastName: wire.lastName,
-            preferredLanguage: wire.preferredLanguage
+            id: dto.id, firstName: dto.firstName, lastName: dto.lastName,
+            preferredLanguage: dto.preferredLanguage
         )
     }
 }

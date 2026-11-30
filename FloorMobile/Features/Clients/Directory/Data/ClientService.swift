@@ -28,10 +28,10 @@ actor ClientService {
         after cursor: String? = nil,
         using client: APIClient
     ) async throws -> (clients: [ClientItem], nextCursor: String?) {
-        let page: CursorPage<ClientWire.Response> = try await client.send(
+        let page: CursorPage<ClientDTO.Response> = try await client.send(
             .searchClients(query, options: options, after: cursor)
         )
-        return (page.items.map(ClientItem.init(wire:)), page.hasMore ? page.nextCursor : nil)
+        return (page.items.map(ClientItem.init(dto:)), page.hasMore ? page.nextCursor : nil)
     }
 
     /// How many clients `searchClients` would list for the same text and
@@ -46,7 +46,7 @@ actor ClientService {
         filters: [ClientFilterChoice] = [],
         using client: APIClient
     ) async throws -> Int {
-        let count: ClientWire.Count = try await client.send(.countClients(query, filters: filters))
+        let count: ClientDTO.Count = try await client.send(.countClients(query, filters: filters))
         return count.total
     }
 
@@ -60,8 +60,8 @@ actor ClientService {
     /// as `AppError.server(statusCode:)`, a network failure as
     /// `AppError.network`. See `Endpoint.clientTextFilters`.
     func textFilters(from sentence: String, using client: APIClient) async throws -> ClientTextFilters {
-        let wire: ClientTextFiltersWire.Response = try await client.send(.clientTextFilters(sentence))
-        return ClientTextFilters(wire: wire)
+        let dto: ClientTextFiltersDTO.Response = try await client.send(.clientTextFilters(sentence))
+        return ClientTextFilters(dto: dto)
     }
 
     /// Who one client is: the first part of their profile (`ClientProfile`),
@@ -72,11 +72,11 @@ actor ClientService {
     /// does not have is thrown as `AppError.server(statusCode: 404)`, a
     /// network failure as `AppError.network`. See `Endpoint.clientDetails`.
     func details(id: String, using client: APIClient) async throws -> ClientItem {
-        let wire: ClientWire.Response = try await client.send(.clientDetails(id: id))
-        return ClientItem(wire: wire)
+        let dto: ClientDTO.Response = try await client.send(.clientDetails(id: id))
+        return ClientItem(dto: dto)
     }
 
-    /// Sends what `edited` changes from `original` (`ClientWire.Request`)
+    /// Sends what `edited` changes from `original` (`ClientDTO.Request`)
     /// and returns the client as the server now has them. The signature goes
     /// with changed consents, which the server refuses without one
     /// (`AppError.server(statusCode: 422)`); not their client is a 403, a
@@ -89,10 +89,10 @@ actor ClientService {
         signature: ClientSignature?,
         using client: APIClient
     ) async throws -> ClientItem {
-        let body = ClientWire.Request(edited: edited, original: original, signature: signature)
+        let body = ClientDTO.Request(edited: edited, original: original, signature: signature)
         do {
-            let wire: ClientWire.Response = try await client.send(.updateClient(id: original.id, body: body))
-            return ClientItem(wire: wire)
+            let dto: ClientDTO.Response = try await client.send(.updateClient(id: original.id, body: body))
+            return ClientItem(dto: dto)
         } catch let error as AppError {
             // A network failure may come after the server's write: read the client
             // again rather than send again, which would record the signature twice.
@@ -109,16 +109,16 @@ actor ClientService {
     /// 404, a network failure as `AppError.network`. See
     /// `Endpoint.clientSummary`.
     func summary(id: String, using client: APIClient) async throws -> ClientSummary {
-        let wire: ClientSummaryWire.Response = try await client.send(.clientSummary(id: id))
-        return ClientSummary(wire: wire)
+        let dto: ClientSummaryDTO.Response = try await client.send(.clientSummary(id: id))
+        return ClientSummary(dto: dto)
     }
 
     /// One client's timeline: what is planned with them, then what happened.
     /// An unknown client is thrown as `AppError.server(statusCode: 404)`, a
     /// network failure as `AppError.network`. See `Endpoint.clientTimeline`.
     func timeline(id: String, using client: APIClient) async throws -> ClientTimeline {
-        let wire: ClientTimelineWire.Response = try await client.send(.clientTimeline(id: id))
-        return ClientTimeline(wire: wire)
+        let dto: ClientTimelineDTO.Response = try await client.send(.clientTimeline(id: id))
+        return ClientTimeline(dto: dto)
     }
 
     /// The associate's recent clients, the latest view first, straight from
@@ -126,8 +126,8 @@ actor ClientService {
     /// memory (`ClientsView`). A network failure is thrown as
     /// `AppError.network`. See `Endpoint.recentClients`.
     func recentClients(using client: APIClient) async throws -> [ClientItem] {
-        let wire: ClientWire.Recents = try await client.send(.recentClients)
-        return wire.items.map(ClientItem.init(wire:))
+        let dto: ClientDTO.Recents = try await client.send(.recentClients)
+        return dto.items.map(ClientItem.init(dto:))
     }
 
     /// Records that the associate opened this client's profile, for their

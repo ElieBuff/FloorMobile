@@ -9,7 +9,7 @@ import Foundation
 ///
 /// It gathers what `TaskComposerView` is collecting: the fields write into it,
 /// the checkmark in the sheet's toolbar reads `isValid` off it, and the request
-/// is built from it (`TaskWire.Request`).
+/// is built from it (`TaskDTO.Request`).
 ///
 /// Besides the fields the form shows, it carries what the server owns and the
 /// form does not offer to edit — `id`, `status`, `reminderDate`. A save sends

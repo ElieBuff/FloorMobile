@@ -49,7 +49,7 @@ nonisolated extension Endpoint {
     }
 
     /// The filters a sentence the associate typed or dictated describes
-    /// (`ClientTextFiltersWire`), read by intelligence's client-query through
+    /// (`ClientTextFiltersDTO`), read by intelligence's client-query through
     /// the BFF. Interactive — the associate waits on it, so it fails at once
     /// without a connection — but with a wait of its own: an LLM takes its
     /// time, and the server's waits are chained. Intelligence gives ai_engine
@@ -72,7 +72,7 @@ nonisolated extension Endpoint {
         )
     }
 
-    /// Who one client of the brand is (`ClientWire.Response`, the card every
+    /// Who one client of the brand is (`ClientDTO.Response`, the card every
     /// client route sends): their contacts
     /// and consents, language, associate, store and main address — bounded,
     /// their purchases and messages are `clientTimeline`'s. One of the three
@@ -83,17 +83,17 @@ nonisolated extension Endpoint {
         Endpoint(path: "client/\(id)", interactive: true)
     }
 
-    /// Edits one of the associate's own clients (`ClientWire.Request`), and
+    /// Edits one of the associate's own clients (`ClientDTO.Request`), and
     /// answers with their card as it now stands — the shape of
     /// `clientDetails`. Interactive: the associate waits on it, so without a
     /// connection it fails at once and the form offers to try again; 30 s
     /// rather than the interactive default, for a body that carries a
     /// signature and a server that writes several tables.
-    static func updateClient(id: String, body: ClientWire.Request) -> Endpoint {
+    static func updateClient(id: String, body: ClientDTO.Request) -> Endpoint {
         Endpoint(path: "client/\(id)", method: .patch, body: body, interactive: true, timeout: 30)
     }
 
-    /// One client's AI summary (`ClientSummaryWire`): the stored one while it
+    /// One client's AI summary (`ClientSummaryDTO`): the stored one while it
     /// is fresh, at once, else a new one, computed now. Interactive, but with
     /// a wait of its own: the BFF gives a new summary `SUMMARY_TIMEOUT_MS`
     /// (40 s, `intelligence.service.ts`) and answers 502 past it. 50 s stays
@@ -104,7 +104,7 @@ nonisolated extension Endpoint {
         Endpoint(path: "client/\(id)/summary", interactive: true, timeout: 50)
     }
 
-    /// One client's timeline (`ClientTimelineWire`): what is planned with
+    /// One client's timeline (`ClientTimelineDTO`): what is planned with
     /// them and what happened, every type at once — the app picks. Interactive:
     /// the associate waits on it.
     static func clientTimeline(id: String) -> Endpoint {
@@ -128,7 +128,7 @@ nonisolated extension Endpoint {
     }
 
     /// The associate's last viewed clients, each once, the latest view first
-    /// (`ClientWire.Recents`) — as many as the server keeps, its call alone.
+    /// (`ClientDTO.Recents`) — as many as the server keeps, its call alone.
     /// Asked each time the client list comes on screen, for its search field
     /// to show them at once (`ClientsView.refreshRecents`).
     ///
@@ -149,14 +149,14 @@ nonisolated extension Endpoint {
     /// a name, an email or a phone, the closest first, sent as given —
     /// whether a text is long enough for the server is the view's call
     /// (`ClientsView.text`); and the filters picked, as a JSON list
-    /// (`ClientFilterChoiceWire`).
+    /// (`ClientFilterChoiceDTO`).
     private static func scopeItems(_ query: String?, filters: [ClientFilterChoice]) -> [URLQueryItem] {
         var items = [URLQueryItem(name: "scope", value: "mine")]
         if let query {
             items.append(URLQueryItem(name: "q", value: query))
         }
         if !filters.isEmpty,
-           let json = URLQueryItem(name: "filters", json: filters.map(ClientFilterChoiceWire.Request.init(choice:))) {
+           let json = URLQueryItem(name: "filters", json: filters.map(ClientFilterChoiceDTO.Request.init(choice:))) {
             items.append(json)
         }
         return items

@@ -28,7 +28,7 @@ struct EnumValueKeyTests {
         ("eventMeetingType", .eventMeetingType),
     ]
 
-    private static func payload() throws -> EnumsWire.Response {
+    private static func payload() throws -> EnumsDTO.Response {
         try Fixture.enums()
     }
 
@@ -70,9 +70,9 @@ struct EnumValueKeyTests {
         let payload = try Self.payload()
 
         func options(_ key: EnumValue.Key) -> [EnumValue] {
-            EnumsWire.rows(from: payload)
+            EnumsDTO.rows(from: payload)
                 .filter { $0.entityName == key.entityName && $0.field == key.field }
-                .map(EnumValue.init(wire:))
+                .map(EnumValue.init(dto:))
         }
 
         // `resolved` drops what it cannot name and falls back when it can name

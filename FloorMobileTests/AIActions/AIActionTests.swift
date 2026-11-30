@@ -31,21 +31,21 @@ struct AIActionTests {
         )
     }
 
-    @Test("Mapping from the wire format flattens people")
+    @Test("Mapping from the DTO flattens people")
     func mappingFromDTO() throws {
-        let wire = try #require(
+        let dto = try #require(
             try APIClient.makeDecoder()
-                .decode([AIActionWire.Response].self, from: Fixture.data("ai_actions_page1"))
+                .decode([AIActionDTO.Response].self, from: Fixture.data("ai_actions_page1"))
                 .first
         )
 
-        let action = AIAction(wire: wire)
+        let action = AIAction(dto: dto)
 
-        #expect(action.id == wire.id)
+        #expect(action.id == dto.id)
         #expect(action.statusRaw == "PENDING")
         #expect(action.status == .pending)
-        #expect(action.client?.id == wire.client?.id)
-        #expect(action.salesAssociate?.id == wire.salesAssociate?.id)
+        #expect(action.client?.id == dto.client?.id)
+        #expect(action.salesAssociate?.id == dto.salesAssociate?.id)
         #expect(action.client?.firstName == "Elie")
         #expect(action.client?.lastName == "Buff")
         #expect(action.salesAssociate?.firstName == "Elie")
