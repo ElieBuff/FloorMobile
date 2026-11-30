@@ -13,13 +13,12 @@ import SwiftUI
 /// parent's own empty state (`emptyLabel`) — in the app's list look
 /// (`.insetGroupedList()`).
 ///
-/// A next page that fails raises "Search failed" over the list: the pages
-/// above it stay, and "Try again" fetches it again. A first page that fails
-/// is the parent's (`onFirstPageFailure`): nothing of the search is on
-/// screen, and a closed alert would leave it empty — the parent puts
-/// `LoadFailureView` in the list's place, whose "Try again" builds the list
-/// afresh. The shortest query the server accepts is the parent's rule too —
-/// it builds the list only for a query worth sending.
+/// A page that fails says "Search failed", with the error's message and "Try
+/// again", which fetches it again. A first page — nothing of the search is on
+/// screen — says it in the list's place (`LoadFailureView`), where a closed
+/// alert would leave the screen empty; a next page raises it in an alert over
+/// the list, and the pages above it stay. The shortest query the server
+/// accepts is the parent's rule — it passes only a query worth sending.
 ///
 /// Native inside — `.task(id:)`, `List`, `ContentUnavailableView.search`.
 /// One caller since "All Brand" left with its screen (12/11), the client
@@ -27,27 +26,40 @@ import SwiftUI
 /// their own, and the Search tab's plan gives it its second caller back.
 ///
 /// ```swift
-/// PagedSearchList(query: text) {
+/// @State private var pages = SearchPages<ClientItem>()
+///
+/// PagedSearchList(pages: $pages, query: text) {
 ///     try await services.clients.searchClients($0, after: $1, using: session.api)
-/// } onFirstPageFailure: { query, error in
-///     failedSearch = (query, error)   // something else takes the list's place
 /// } row: { client in
 ///     ClientRow(client: client, segment: ClientSegment.named(client.segment, in: segments))
 /// }
 /// ```
 ///
 /// A search that depends on more than its text — a sort, filters — passes it
-/// too, `PagedSearchList(query: text, restartingOn: options) { … }`: a change
-/// of it starts the search over from its first page, as a new text does.
+/// too, `PagedSearchList(pages: $pages, query: text, restartingOn: options)
+/// { … }`: a change of it starts the search over from its first page, as a
+/// new text does.
 ///
-/// The view is built once and lives across searches. A new search is declared
-/// by `.onChange`, which starts the pages over (`SearchPages.start`). One
-/// `.task(id:)` on the request the pages ask for: SwiftUI starts the fetch
-/// when it changes — a new search's first page, the next page, a retry —
-/// cancels the one under way, cancels it too when the list goes away, and
-/// starts it again every time the list comes back on screen (a tab switch, a
-/// push), which `beginFetch` turns down for a page already there.
+/// The pages are the parent's (`pages`), as a `NavigationStack`'s path can
+/// be: it holds them in its `@State`, so it can write to them — a client
+/// edited from its profile takes its row's place (`SearchPages.replace`) —,
+/// and they outlive the list, which comes back to them as they were. They may
+/// then be another search's, or never started: the list shows them as its own
+/// search does (`shown`).
+///
+/// One `.task(id:)`, on the request the pages shown ask for, starts the
+/// parent's over when they are not this search's (`SearchPages.start`), then
+/// fetches — nothing else starts them. SwiftUI runs it when that request
+/// changes — a new search's first page, the next page, a retry —, cancels the
+/// one under way, cancels it too when the list goes away, and runs it again
+/// every time the list comes back on screen (a tab switch, a push), which
+/// `beginFetch` turns down for a page already there. Starting the pages
+/// leaves the request shown as it was, so the task does not run twice: one
+/// fetch for a search.
 struct PagedSearchList<Item: Identifiable, Row: View>: View {
+    /// The search's pages, the parent's: it holds them, so it can write to
+    /// them, and they outlive the list.
+    @Binding var pages: SearchPages<Item>
     /// What the server is asked for, as it is sent: the parent trims it.
     let query: String
     /// What else the search depends on — its sort, its filters. `nil` for a
@@ -63,13 +75,11 @@ struct PagedSearchList<Item: Identifiable, Row: View>: View {
     /// parent's environment; the service it calls leaves the main actor on
     /// its own.
     let fetch: @MainActor (_ query: String, _ cursor: String?) async throws -> ([Item], String?)
-    /// Told when the first page of a search fails, with its query and why —
-    /// never when a fetch is cancelled because the search changed or the
-    /// list left the screen.
-    let onFirstPageFailure: (_ query: String, _ error: any Error) -> Void
     let row: (Item) -> Row
 
-    @State private var pages: SearchPages<Item>
+    /// Why the last first page failed, shown in the list's place while that
+    /// page is still the one asked for and failed (`placeholder`).
+    @State private var firstPageError: (any Error)?
     /// The alert of a next page that failed; a new search closes it.
     @State private var alert: FloorAlert?
 
@@ -80,67 +90,86 @@ struct PagedSearchList<Item: Identifiable, Row: View>: View {
 
     // Written out: a private `@State` makes the memberwise init private too.
     init(
+        pages: Binding<SearchPages<Item>>,
         query: String,
         restartingOn: AnyHashable? = nil,
         emptyLabel: (title: String, systemImage: String)? = nil,
         fetch: @escaping @MainActor (_ query: String, _ cursor: String?) async throws -> ([Item], String?),
-        onFirstPageFailure: @escaping (_ query: String, _ error: any Error) -> Void,
         @ViewBuilder row: @escaping (Item) -> Row
     ) {
+        _pages = pages
         self.query = query
         self.restartingOn = restartingOn
         self.emptyLabel = emptyLabel
         self.fetch = fetch
-        self.onFirstPageFailure = onFirstPageFailure
         self.row = row
-        _pages = State(initialValue: SearchPages(search: Self.search(query: query, restartingOn: restartingOn)))
     }
 
     /// The search as a whole: its query and what it restarts on. A change of
-    /// it is a new search. Static, so the init reads it before `pages` is set.
-    private static func search(query: String, restartingOn: AnyHashable?) -> AnyHashable {
+    /// it is a new search.
+    private var search: AnyHashable {
         AnyHashable([AnyHashable(query), restartingOn])
     }
 
+    /// The pages as this search shows them: the parent's when they are its
+    /// own, else its own from nothing (`SearchPages.started`) — a spinner,
+    /// never another search's list, until the task starts the parent's over.
+    private var shown: SearchPages<Item> {
+        pages.started(search)
+    }
+
     var body: some View {
+        // Read once: every part of the list shows the same pages.
+        let shown = self.shown
         List {
-            ForEach(pages.items) { item in
+            ForEach(shown.items) { item in
                 row(item)
                     .insetGroupedRow()
-                    .onAppearNearEnd(of: pages.items, item: item) {
+                    .onAppearNearEnd(of: shown.items, item: item) {
                         pages.requestNextPage()
                     }
             }
-            if pages.status == .loading, !pages.items.isEmpty {
+            if shown.status == .loading, !shown.items.isEmpty {
                 ProgressView()
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
             }
         }
         .insetGroupedList()
-        .overlay { placeholder }
+        .overlay { placeholder(for: shown) }
         .floorAlert($alert)
-        // A new search: the pages start over, which changes the request the
-        // task below runs on, and an alert about the last one goes.
-        .onChange(of: Self.search(query: query, restartingOn: restartingOn)) { _, search in
+        // A new search: an alert about the last one goes.
+        .onChange(of: search) { alert = nil }
+        .task(id: shown.request) {
+            // The pages lent may be another search's, or never started.
+            // Nothing for this search's own — and the request shown stays
+            // the same either way, so this task is not started again.
             pages.start(search)
-            alert = nil
-        }
-        .task(id: pages.request) {
             await load()
         }
     }
 
     /// What stands in for the list while it has nothing to show: a spinner
-    /// until the first page lands, an empty state if it lands empty — and
-    /// nothing after a failed first page, which is the parent's to show.
+    /// until the first page lands, an empty state if it lands empty, the
+    /// failure if it fails — whose "Try again" asks for that page again.
     @ViewBuilder
-    private var placeholder: some View {
-        if pages.items.isEmpty {
-            switch pages.status {
+    private func placeholder(for shown: SearchPages<Item>) -> some View {
+        if shown.items.isEmpty {
+            switch shown.status {
             case .loading: ProgressView()
             case .loaded: emptyResults
-            case .failed: EmptyView()
+            case .failed: firstPageFailure(for: shown)
+            }
+        }
+    }
+
+    /// The first page's failure, in the list's place. Nothing for a next
+    /// page: its alert says it.
+    @ViewBuilder
+    private func firstPageFailure(for shown: SearchPages<Item>) -> some View {
+        if shown.request.isFirstPage, let firstPageError {
+            LoadFailureView(title: String(localized: "Search failed"), error: firstPageError) {
+                pages.retry(shown.request)
             }
         }
     }
@@ -167,9 +196,9 @@ struct PagedSearchList<Item: Identifiable, Row: View>: View {
     ///
     /// Whatever comes back for a request no longer asked for — the search
     /// changed, or the answer came after a cancellation it did not heed — is
-    /// dropped: no page, no alert, nothing told to the parent. A late failure
-    /// of an earlier sort would otherwise put its failure in the place of the
-    /// client list that followed.
+    /// dropped: no page, no failure, no alert. A late failure of an earlier
+    /// sort would otherwise put its failure in the place of the list that
+    /// followed.
     private func load() async {
         guard pages.beginFetch() else { return }
         let request = pages.request
@@ -185,7 +214,7 @@ struct PagedSearchList<Item: Identifiable, Row: View>: View {
             guard !Task.isCancelled, request == pages.request else { return }
             pages.fail(request)
             if request.isFirstPage {
-                onFirstPageFailure(query, error)
+                firstPageError = error
             } else {
                 alert = nextPageAlert(for: request, error: error)
             }
@@ -217,12 +246,25 @@ nonisolated private struct PreviewResult: Identifiable {
 // A slow server with three pages of twenty: both spinners show, the one in
 // the middle before the first page, the one at the bottom before the next.
 #Preview("Pages") {
-    PagedSearchList(query: "mar") { _, cursor in
+    @Previewable @State var pages = SearchPages<PreviewResult>()
+    PagedSearchList(pages: $pages, query: "mar") { _, cursor in
         try await Task.sleep(for: .seconds(1))
         let start = cursor.flatMap { Int($0) } ?? 0
         let end = start + 20
         return ((start..<end).map { PreviewResult(id: $0) }, end < 60 ? String(end) : nil)
-    } onFirstPageFailure: { _, _ in } row: { (result: PreviewResult) in
+    } row: { (result: PreviewResult) in
+        Text(verbatim: "Result \(result.id + 1)")
+    }
+    .ambientBackground()
+}
+
+// The first page fails: the failure stands in the list's place, and "Try
+// again" fails again.
+#Preview("First page fails") {
+    @Previewable @State var pages = SearchPages<PreviewResult>()
+    PagedSearchList(pages: $pages, query: "mar") { _, _ in
+        throw AppError.network(underlying: nil)
+    } row: { (result: PreviewResult) in
         Text(verbatim: "Result \(result.id + 1)")
     }
     .ambientBackground()
@@ -231,19 +273,21 @@ nonisolated private struct PreviewResult: Identifiable {
 // The second page fails: scrolled to the end, the alert rises over the first,
 // which stays.
 #Preview("Next page fails") {
-    PagedSearchList(query: "mar") { _, cursor in
+    @Previewable @State var pages = SearchPages<PreviewResult>()
+    PagedSearchList(pages: $pages, query: "mar") { _, cursor in
         guard cursor == nil else { throw URLError(.notConnectedToInternet) }
         return ((0..<20).map { PreviewResult(id: $0) }, "20")
-    } onFirstPageFailure: { _, _ in } row: { (result: PreviewResult) in
+    } row: { (result: PreviewResult) in
         Text(verbatim: "Result \(result.id + 1)")
     }
     .ambientBackground()
 }
 
 #Preview("No results") {
-    PagedSearchList(query: "zzz") { _, _ in
+    @Previewable @State var pages = SearchPages<PreviewResult>()
+    PagedSearchList(pages: $pages, query: "zzz") { _, _ in
         ([], nil)
-    } onFirstPageFailure: { _, _ in } row: { (result: PreviewResult) in
+    } row: { (result: PreviewResult) in
         Text(verbatim: "Result \(result.id + 1)")
     }
     .ambientBackground()
@@ -251,9 +295,10 @@ nonisolated private struct PreviewResult: Identifiable {
 
 // A sort or filters alone, without text: the parent's empty state, not "No Results".
 #Preview("Empty without a text") {
+    @Previewable @State var pages = SearchPages<PreviewResult>()
     PagedSearchList(
-        query: "", emptyLabel: (title: "Nothing matches", systemImage: "line.3.horizontal.decrease")
-    ) { _, _ in ([], nil) } onFirstPageFailure: { _, _ in } row: { (result: PreviewResult) in
+        pages: $pages, query: "", emptyLabel: (title: "Nothing matches", systemImage: "line.3.horizontal.decrease")
+    ) { _, _ in ([], nil) } row: { (result: PreviewResult) in
         Text(verbatim: "Result \(result.id + 1)")
     }
     .ambientBackground()

@@ -53,15 +53,15 @@ actor ClientService {
     /// The filters a sentence describes, as the server reads it — the sentence
     /// of "Sort & filter"'s field, read when "Your description" opens
     /// (`ClientFilterEditor.readSentence`). Straight from the server, kept
-    /// nowhere: the caller shows the items, and sends back with the search
+    /// nowhere: the caller shows the filters, and sends back with the search
     /// the ones still there.
     /// A failure — 502, intelligence failed or did not answer within the BFF's
     /// 80 s, whatever the sentence; 400, a sentence out of bounds — is thrown
     /// as `AppError.server(statusCode:)`, a network failure as
     /// `AppError.network`. See `Endpoint.clientTextFilters`.
-    func filterItems(from sentence: String, using client: APIClient) async throws -> ClientFilterItems {
-        let wire: ClientFilterItemsWire.Response = try await client.send(.clientTextFilters(sentence))
-        return ClientFilterItems(wire: wire)
+    func textFilters(from sentence: String, using client: APIClient) async throws -> ClientTextFilters {
+        let wire: ClientTextFiltersWire.Response = try await client.send(.clientTextFilters(sentence))
+        return ClientTextFilters(wire: wire)
     }
 
     /// Who one client is: the first part of their profile (`ClientProfile`),
@@ -123,7 +123,7 @@ actor ClientService {
 
     /// The associate's recent clients, the latest view first, straight from
     /// the server: the device stores none — the client list keeps them in
-    /// memory (`RecentClients`). A network failure is thrown as
+    /// memory (`ClientsView`). A network failure is thrown as
     /// `AppError.network`. See `Endpoint.recentClients`.
     func recentClients(using client: APIClient) async throws -> [ClientItem] {
         let wire: ClientWire.Recents = try await client.send(.recentClients)
@@ -133,7 +133,7 @@ actor ClientService {
     /// Records that the associate opened this client's profile, for their
     /// recent clients, which the server keeps. The list the server answers
     /// with is not read: the client list asks for the recent clients again
-    /// once the profile closes (`RecentClients.refresh`). A view the server
+    /// once the profile closes (`ClientsView.refreshRecents`). A view the server
     /// refuses (404) or that never leaves (offline, see
     /// `Endpoint.recordClientView`) throws.
     func recordView(of id: String, using client: APIClient) async throws {

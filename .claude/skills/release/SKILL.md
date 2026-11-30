@@ -23,6 +23,7 @@ Fiches App Store Connect : « Floor Clienteling Staging » (`ai.floorapp.floormo
 4. La soumission App Store finale reste un clic manuel dans App Store Connect.
 
 **Avant de merger `develop` sur `main`** (livraison staging) :
+- **la fiche client est en fausses données** (depuis le 22/11, tant qu'elle se reconstruit section par section d'après les maquettes : `ClientProfileSample`, lu par `ClientProfileView`) : elle montre Diego Ramos quel que soit le client ouvert, ne lit plus `client/{id}`, son résumé ni sa timeline, et n'ouvre plus l'édition. **Ne pas merger tant que `ClientProfileSample` existe** : cette ligne se retire avec lui ;
 - l'app ne garde plus les clients sur l'appareil (décision du 19/11) : elle n'appelle plus `client/sync` ni `client/store-ids` (ni `client/my-ids`), et aucun prérequis de synchro ou d'élagage ne tient plus. Le lancement ne demande que `GET setup` ;
 - le BFF de staging doit servir :
   - `client/search?scope=mine` (FloorPlatform `a588a6f`, migrations `20261014114005` et `20261016033543` en fenêtre de maintenance). Sinon, « My Clients » liste toute la marque sans erreur ;

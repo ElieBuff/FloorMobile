@@ -253,4 +253,29 @@ struct ClientItemTests {
 
         #expect(address.lines == ["Lisboa", "Portugal"])
     }
+
+    // MARK: - Phone contact
+
+    @Test("A client's phone contact takes their names and their phone, without the spaces around them")
+    func phoneContact() {
+        let client = ClientItem(id: "1", firstName: " Diego ", lastName: "Ramos", primaryPhone: " +44 7700 900321 ")
+
+        #expect(client.phoneContact == PhoneContact(firstName: "Diego", lastName: "Ramos", phone: "+44 7700 900321"))
+    }
+
+    @Test("Without a phone, or with a blank one, a client has no phone contact")
+    func phoneContactNeedsAPhone() {
+        #expect(ClientItem(id: "1", firstName: "Diego", lastName: "Ramos").phoneContact == nil)
+        #expect(ClientItem(id: "1", firstName: "Diego", lastName: "Ramos", primaryPhone: "  ").phoneContact == nil)
+    }
+
+    @Test("With a phone but no name at all, a client has no phone contact; one name is enough")
+    func phoneContactNeedsAName() {
+        #expect(ClientItem(id: "1", primaryPhone: "+44 7700 900321").phoneContact == nil)
+        #expect(ClientItem(id: "1", firstName: " ", lastName: "", primaryPhone: "+44 7700 900321").phoneContact == nil)
+        #expect(
+            ClientItem(id: "1", lastName: "Ramos", primaryPhone: "+44 7700 900321").phoneContact
+                == PhoneContact(firstName: nil, lastName: "Ramos", phone: "+44 7700 900321")
+        )
+    }
 }

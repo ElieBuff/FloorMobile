@@ -309,3 +309,18 @@ nonisolated extension ClientItem.OptIns.Channel {
         }
     }
 }
+
+nonisolated extension ClientItem {
+
+    // MARK: - Phone contact
+
+    /// What "Save to phone" writes of the client into the phone's contacts
+    /// (`PhoneContactService`): their names and their phone. `nil` without a
+    /// phone, or without any name — a number alone would name no one.
+    var phoneContact: PhoneContact? {
+        guard let phone = primaryPhone?.trimmedNonBlank, displayName != nil else { return nil }
+        return PhoneContact(
+            firstName: firstName?.trimmedNonBlank, lastName: lastName?.trimmedNonBlank, phone: phone
+        )
+    }
+}

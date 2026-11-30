@@ -7,6 +7,19 @@
     "%@ before" : {
 
     },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, worked out by Tolby" : {
+
+    },
     "%lld in your book" : {
 
     },
@@ -31,6 +44,9 @@
           }
         }
       }
+    },
+    "%lld missing" : {
+
     },
     "%lld of %lld clients" : {
       "localizations" : {
@@ -79,6 +95,24 @@
     "Add a client" : {
 
     },
+    "Add a gift, visit, note, wishlist or waitlist item" : {
+
+    },
+    "Add a note" : {
+
+    },
+    "Add a preference" : {
+
+    },
+    "Add to favourites" : {
+
+    },
+    "Add to the waitlist" : {
+
+    },
+    "Add to the wishlist" : {
+
+    },
     "Address" : {
 
     },
@@ -91,10 +125,22 @@
     "AI recommendations" : {
 
     },
+    "AI summary" : {
+
+    },
+    "All %lld notes" : {
+
+    },
     "All my clients" : {
 
     },
+    "Allow access to Contacts in Settings to save this client to your phone." : {
+
+    },
     "Allow the microphone in Settings to dictate." : {
+
+    },
+    "Already added" : {
 
     },
     "Apply" : {
@@ -128,6 +174,12 @@
 
     },
     "Birthday" : {
+
+    },
+    "Book" : {
+
+    },
+    "Book an appointment" : {
 
     },
     "Call" : {
@@ -346,9 +398,6 @@
     "Clients" : {
 
     },
-    "Clients need a connection" : {
-
-    },
     "Close" : {
 
     },
@@ -379,13 +428,22 @@
     "Contact" : {
 
     },
+    "Contact not saved" : {
+
+    },
+    "Contact preferences" : {
+
+    },
     "Contact preferences of %@" : {
+
+    },
+    "Contacts access is off" : {
 
     },
     "Conversation" : {
 
     },
-    "Couldn't load this client" : {
+    "Copy client ID %@" : {
 
     },
     "Couldn't read the sentence. Try again." : {
@@ -433,6 +491,9 @@
     "Edit client" : {
 
     },
+    "Edit details" : {
+
+    },
     "Edit Event" : {
 
     },
@@ -454,9 +515,6 @@
     "Expanded" : {
 
     },
-    "Filters need a connection" : {
-
-    },
     "First name" : {
 
     },
@@ -475,10 +533,10 @@
     "Home" : {
 
     },
-    "Household" : {
+    "Home address" : {
 
     },
-    "Important dates" : {
+    "ID %@" : {
 
     },
     "In %lld h" : {
@@ -497,9 +555,6 @@
 
     },
     "Keep editing" : {
-
-    },
-    "Key figures" : {
 
     },
     "Language" : {
@@ -526,6 +581,9 @@
     "Message" : {
 
     },
+    "Message, %lld unread" : {
+
+    },
     "Messages" : {
 
     },
@@ -533,6 +591,9 @@
 
     },
     "Miss" : {
+
+    },
+    "Mobile" : {
 
     },
     "More" : {
@@ -559,16 +620,10 @@
     "Next month" : {
 
     },
-    "Next step" : {
-
-    },
     "Next week" : {
 
     },
     "No" : {
-
-    },
-    "No activity yet" : {
 
     },
     "No appointment" : {
@@ -610,9 +665,6 @@
     "Notes" : {
 
     },
-    "Nothing planned" : {
-
-    },
     "Now, %@" : {
 
     },
@@ -623,9 +675,6 @@
 
     },
     "Paid" : {
-
-    },
-    "Part of this profile couldn't be loaded. %@" : {
 
     },
     "Partially paid" : {
@@ -670,9 +719,6 @@
     "Purchase" : {
 
     },
-    "Purchases" : {
-
-    },
     "Reading a sentence needs a connection" : {
 
     },
@@ -680,9 +726,6 @@
 
     },
     "Recent" : {
-
-    },
-    "Recent activity" : {
 
     },
     "Réessayer" : {
@@ -700,13 +743,10 @@
     "Remove" : {
 
     },
-    "Sales associate" : {
-
-    },
-    "Salutation" : {
-
-    },
     "Save" : {
+
+    },
+    "Save to phone" : {
 
     },
     "Saving" : {
@@ -719,12 +759,6 @@
 
     },
     "Search failed" : {
-
-    },
-    "Search needs a connection" : {
-
-    },
-    "Section" : {
 
     },
     "Selected" : {
@@ -803,13 +837,7 @@
     "Status not changed" : {
 
     },
-    "Store" : {
-
-    },
     "Street" : {
-
-    },
-    "Summary" : {
 
     },
     "Synchronizing data…" : {
@@ -830,6 +858,9 @@
     "Tasks" : {
 
     },
+    "Tasks, %lld open" : {
+
+    },
     "The server response could not be read. Please try again later." : {
 
     },
@@ -837,6 +868,9 @@
 
     },
     "Title" : {
+
+    },
+    "To complete" : {
 
     },
     "To do" : {
@@ -866,10 +900,13 @@
     "Unnamed client" : {
 
     },
-    "Upcoming" : {
+    "Update contact on phone" : {
 
     },
     "Video call" : {
+
+    },
+    "View" : {
 
     },
     "View agenda" : {
@@ -900,6 +937,9 @@
 
     },
     "Wishlist available" : {
+
+    },
+    "Worked out by Tolby Intelligence" : {
 
     },
     "Yes" : {

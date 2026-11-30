@@ -10,7 +10,9 @@ import Foundation
 /// The second part of their profile (`ClientProfile`).
 ///
 /// Written by the server's AI from the client's whole dossier, in English;
-/// a plain value, asked for each time the profile opens, never stored.
+/// a plain value, asked for each time the profile opens, never stored. Not
+/// asked for while the profile is on made-up data (`ClientProfileView`): it
+/// is again once the profile's summary section is back.
 nonisolated struct ClientSummary: Sendable, Equatable {
     /// One line: who they are and the opportunity.
     let title: String

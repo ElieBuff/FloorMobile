@@ -15,8 +15,8 @@ import SwiftUI
 /// Native inside: a `ContentUnavailableView`.
 ///
 /// ```swift
-/// LoadFailureView(title: String(localized: "Search failed"), error: failure.error) {
-///     failedSearch = nil   // the list is built afresh, and asks again
+/// LoadFailureView(title: String(localized: "Couldn't load this client"), error: error) {
+///     profile.details = .loading   // the page asks for them again
 /// }
 /// ```
 struct LoadFailureView: View {

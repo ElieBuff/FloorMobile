@@ -16,7 +16,7 @@ struct ClientServiceTests {
     private static let sentence = "VIP clients who spent over 10,000 this year, with no email opt-in"
     /// A pill as a sentence's reading gives it: "no email opt-in", with the
     /// condition `client_text_filters.json` holds for it.
-    private static let optOutPill = ClientFilterItem(
+    private static let optOutPill = ClientTextFilter(
         label: "Sans opt-in email",
         condition: .object(["field": .string("client.optinEmail"), "op": .string("eq"), "value": .bool(false)])
     )
@@ -235,9 +235,9 @@ struct ClientServiceTests {
         }
 
         let answer = try await ClientService()
-            .filterItems(from: Self.sentence, using: api)
+            .textFilters(from: Self.sentence, using: api)
 
-        #expect(answer.items.map(\.label) == ["Clients VIP", "Plus de 10 000 € dépensés en 2026", "Sans opt-in email"])
+        #expect(answer.filters.map(\.label) == ["Clients VIP", "Plus de 10 000 € dépensés en 2026", "Sans opt-in email"])
         #expect(answer.notUnderstood.isEmpty)
         let request = try #require(sent.withLock { $0 })
         #expect(request.httpMethod == "POST")
@@ -252,14 +252,14 @@ struct ClientServiceTests {
         let api = Self.makeClient { request in (Self.response(request), fixture) }
 
         let answer = try await ClientService()
-            .filterItems(from: Self.sentence, using: api)
+            .textFilters(from: Self.sentence, using: api)
 
         let received = try #require(JSONSerialization.jsonObject(with: fixture) as? [String: Any])
         let filters = try #require(received["filters"] as? [[String: Any]])
-        #expect(answer.items.count == filters.count)
-        for (item, filter) in zip(answer.items, filters) {
-            let encoded = try JSONEncoder().encode(item.condition)
-            #expect(try JSONSerialization.jsonObject(with: encoded) as? NSDictionary == filter["filter"] as? NSDictionary)
+        #expect(answer.filters.count == filters.count)
+        for (textFilter, sent) in zip(answer.filters, filters) {
+            let encoded = try JSONEncoder().encode(textFilter.condition)
+            #expect(try JSONSerialization.jsonObject(with: encoded) as? NSDictionary == sent["filter"] as? NSDictionary)
         }
     }
 
@@ -271,9 +271,9 @@ struct ClientServiceTests {
 
         // The sentence this real answer was given for.
         let answer = try await ClientService()
-            .filterItems(from: "VIP clients who like K-Way", using: api)
+            .textFilters(from: "VIP clients who like K-Way", using: api)
 
-        #expect(answer.items.map(\.label) == ["Clients VIP"])
+        #expect(answer.filters.map(\.label) == ["Clients VIP"])
         #expect(answer.notUnderstood == ["like K-Way"])
     }
 
@@ -285,7 +285,7 @@ struct ClientServiceTests {
 
         let error = await #expect(throws: AppError.self) {
             try await ClientService()
-                .filterItems(from: Self.sentence, using: api)
+                .textFilters(from: Self.sentence, using: api)
         }
 
         guard case .server(statusCode: 502)? = error else {

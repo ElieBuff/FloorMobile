@@ -237,7 +237,7 @@ struct ClientFilterDraftTests {
 
         draft.receive(Self.answer([vip, optOut]))
 
-        #expect(draft.filterItems == [vip, optOut])
+        #expect(draft.textFilters == [vip, optOut])
     }
 
     @Test("Filters applied go after the pills already there, in the answer's order, and leave the ticks")
@@ -252,7 +252,7 @@ struct ClientFilterDraftTests {
 
         draft.apply([optOut, paris])
 
-        #expect(draft.filterItems == [vip, optOut, paris])
+        #expect(draft.textFilters == [vip, optOut, paris])
         #expect(draft.isPicked(tier.values[0]))
     }
 
@@ -266,7 +266,7 @@ struct ClientFilterDraftTests {
 
         draft.apply([sameCondition, optOut])
 
-        #expect(draft.filterItems == [vip, optOut])
+        #expect(draft.textFilters == [vip, optOut])
     }
 
     @Test("Two filters of one answer with the same condition make one pill")
@@ -277,7 +277,7 @@ struct ClientFilterDraftTests {
 
         draft.apply([first, twin])
 
-        #expect(draft.filterItems == [first])
+        #expect(draft.textFilters == [first])
     }
 
     @Test("Applying empties the field, and sets nothing else of the sentence's state")
@@ -309,7 +309,7 @@ struct ClientFilterDraftTests {
 
         draft.remove(first)
 
-        #expect(draft.filterItems == [twin])
+        #expect(draft.textFilters == [twin])
     }
 
     @Test("A pill is never taken for a value of the tenant's filters")
@@ -333,7 +333,7 @@ struct ClientFilterDraftTests {
 
         draft.pick(created.values[1], of: created)
 
-        #expect(draft.filterItems == [vip])
+        #expect(draft.textFilters == [vip])
         #expect(draft.options.filters.compactMap(\.ref) == ["created-last6Months"])
     }
 
@@ -388,7 +388,7 @@ struct ClientFilterDraftTests {
 
         #expect(!draft.hasPendingText)
         #expect(draft.failure == "Couldn't read the sentence. Try again.")
-        #expect(draft.filterItems == [vip])
+        #expect(draft.textFilters == [vip])
         #expect(draft.canSend)
     }
 
@@ -486,13 +486,13 @@ struct ClientFilterDraftTests {
     /// A pill as a sentence's filters give it, a new one at each call. Its
     /// condition is on `field`: two pills on the same field carry the same
     /// condition, which `apply` takes for the same filter.
-    private static func pill(_ label: String, field: String = "client.segment") -> ClientFilterItem {
-        ClientFilterItem(label: label, condition: .object(["field": .string(field)]))
+    private static func pill(_ label: String, field: String = "client.segment") -> ClientTextFilter {
+        ClientTextFilter(label: label, condition: .object(["field": .string(field)]))
     }
 
-    /// The server's answer for a sentence: `items` as pills, and the words no
+    /// The server's answer for a sentence: `filters` as pills, and the words no
     /// filter covers.
-    private static func answer(_ items: [ClientFilterItem], notUnderstood: [String] = []) -> ClientFilterItems {
-        ClientFilterItems(items: items, notUnderstood: notUnderstood)
+    private static func answer(_ filters: [ClientTextFilter], notUnderstood: [String] = []) -> ClientTextFilters {
+        ClientTextFilters(filters: filters, notUnderstood: notUnderstood)
     }
 }

@@ -6,141 +6,220 @@
 import SwiftUI
 import os
 
-/// A client's profile — the 360 view — pushed from any client list: its three
-/// parts (`ClientProfile`) — who the client is, their AI summary, their
-/// timeline — asked for at once each time the page opens, each shown as soon
-/// as it is in.
+/// A client's profile, pushed from the client list: the page as the mockups
+/// draw it ("Fiche client — Profile", "Fiche client · scrollé"), built one
+/// section at a time — each a view of `Sections/`, called here in the
+/// page's order:
+/// - its header (`Sections/Header/`): who the client is
+///   (`ProfileIdentitySection`), then the four actions
+///   (`ProfileActionsSection`);
+/// - its two tabs, iOS's segmented control: "Profile" and "Activity", the
+///   second empty yet;
+/// - under "Profile": what Tolby's intelligence says of the client
+///   (`ProfileSummarySection`), what their profile has not completed
+///   (`ProfileToCompleteSection`), how to reach them
+///   (`ProfileDetailsSection`), what they like (`ProfilePreferencesSection`),
+///   what was written about them (`ProfileNotesSection`). The mockup's
+///   "Purchases" is not built yet.
 ///
-/// Takes an id, and the row the list showed when there is one
-/// (`ClientsRoute.profile`): the page shows that card at once, under the
-/// client's name, until the details replace it. Without a card — a deep link —
-/// a spinner waits for the details, and their failure takes the page. Under
-/// the name, two tabs of sections (`Sections/`): "Profile", who the client
-/// is, and "Activity", what happens with them. A part on its way shows grey
-/// bars; a part that failed hides its sections, and one notice above the tabs
-/// says so and asks again.
+/// On made-up data while it is built (the user's decision, 22/11):
+/// `ClientProfileSample`, the mockup's client, whoever was opened — what
+/// their profile has not completed too, from a made-up `ClientProfile`
+/// (`ClientProfileSample.profile`), the model the real data will fill. So the
+/// page reads nothing from the server yet — not the client's details, their
+/// summary nor their timeline (`ClientProfile`, `ClientService`) — and
+/// neither shows the row it was opened from (`card`) nor edits the client
+/// (`ClientEditorView`, `onSave`): each comes back with the real data, the
+/// details' "Edit" opening the editor again. The route and the list still
+/// hand both over, so nothing changes there when they do. One thing is
+/// real: "Save to phone" writes the made-up client into the phone's
+/// contacts (`PhoneContactService`), and what it has to say stands over the
+/// page (`alert`).
 ///
-/// On one of the associate's own clients, once the details are in, "Edit"
-/// opens the edit form full screen (`ClientEditorView`); what it saves
-/// replaces the details, and goes to `edits` for the list that opened the
-/// page.
+/// How the header folds:
+/// - The bar is iOS's, its title inline: back, the name's place
+///   (`ProfileNameLanding`), "+" and the star. The large name is not the
+///   bar's large title — iOS's does not go with actions pinned under the bar
+///   (tried on iOS 27.2, 22/11).
+/// - One name: drawn over the page, under the bar's buttons, it goes from its
+///   room in the page into the bar's place as the page scrolls, up, sideways
+///   and smaller in a straight line (`ProfileHeaderName`).
+/// - The actions are the pinned header of the page's one section: they
+///   scroll up with the page, then stay under the bar.
+/// - The scroll sets the rest (`ProfileHeaderScroll`, held here and read by
+///   each piece): the name's journey and the lines fading under it, the veil
+///   behind the bar, late (`ProfileHeaderVeil`, iOS's own edge effect
+///   hidden), the actions going small. A scroll never rests in the middle of
+///   it (`ProfileHeaderSnap`).
+/// - Nothing changes the scroll view's insets on the way: that stops a
+///   finger's scroll.
 ///
-/// Opening the page also records the view, for the associate's recent
-/// clients, by the route's rules: once per navigation — a pushed page is a new
-/// view, with a new `viewRecorded`, so coming back to the tab or from a screen
-/// the profile opened does not send it again — in a task the screen never
-/// waits on, and that outlives the page. Never queued offline: the endpoint is
+/// Opening the page still records the view, for the associate's recent
+/// clients, by the route's rules: once per navigation — a pushed page is a
+/// new view, with a new `viewRecorded` —, in a task the screen never waits
+/// on, and that outlives the page. Never queued offline: the endpoint is
 /// interactive (`Endpoint.recordClientView`).
 struct ClientProfileView: View {
+    /// What the bar's buttons take of the page's width, around the name's
+    /// place: the back button and its margin (60), "+" and the star with
+    /// theirs (112), and 8 pt on each side of the name (measured on
+    /// iOS 27.2). To change with the bar's buttons.
+    fileprivate static let barButtonsWidth: CGFloat = 188
+    /// What the space under the header is short of the page's height: the
+    /// actions' slot, less what they lose, less 8 pt — so the page can
+    /// always scroll to the end of the header's animations, and a little
+    /// past it.
+    private static let headerRoom =
+        ProfileActionLayout.largeHeight - ProfileHeaderScroll.actionsTravel - 8
+
     let clientID: String
-    /// The row the list showed, on screen until the details are in; `nil`
-    /// from a deep link.
+    /// The row the list showed; not shown while the page is on made-up data.
     let card: ClientItem?
-    /// Where a saved edit goes, for the list that opened the page to show it.
-    let edits: ClientEdits
+    /// Told the client as the server has them after a saved edit; not called
+    /// while the page has no "Edit".
+    let onSave: (ClientItem) -> Void
 
     @Environment(AppSession.self) private var session
     @Environment(AppServices.self) private var services
 
-    @State private var profile: ClientProfile
+    /// What the header does as the page scrolls, read by each of its pieces.
+    @State private var scroll = ProfileHeaderScroll()
+    /// The tab shown under the actions.
+    @State private var tab = ProfileTab.profile
+    /// What a section has to say over the whole page: "Save to phone"'s
+    /// refused access, its failed write.
+    @State private var alert: FloorAlert?
     /// Whether this navigation already recorded its view.
     @State private var viewRecorded = false
-    /// The details the edit form opened on, fixed when "Edit" was tapped;
-    /// `nil` while it is closed.
-    @State private var editing: ClientItem?
 
-    init(clientID: String, card: ClientItem? = nil, edits: ClientEdits) {
+    init(clientID: String, card: ClientItem? = nil, onSave: @escaping (ClientItem) -> Void) {
         self.clientID = clientID
         self.card = card
-        self.edits = edits
-        _profile = State(initialValue: ClientProfile(clientID: clientID))
+        self.onSave = onSave
     }
 
     var body: some View {
-        content
-            .ambientBackground()
-            .navigationTitle(client?.displayLabel ?? "")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if editableDetails != nil {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(String(localized: "Edit")) { editing = editableDetails }
-                            .barButtonStyle()
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                ProfileIdentitySection(
+                    name: ClientProfileSample.name,
+                    storeLine: ClientProfileSample.storeLine,
+                    segment: ClientProfileSample.segment,
+                    isRecent: ClientProfileSample.isRecent,
+                    clientNumber: ClientProfileSample.clientNumber,
+                    scroll: scroll
+                )
+
+                Section {
+                    Picker(String(localized: "View"), selection: $tab) {
+                        Text("Profile").tag(ProfileTab.profile)
+                        Text("Activity").tag(ProfileTab.activity)
                     }
+                    .pickerStyle(.segmented)
+                    // iOS's large size: the mockup's 48 pt.
+                    .controlSize(.large)
+                    // Under the actions, the mockup's.
+                    .padding(.top, 24)
+
+                    switch tab {
+                    case .profile:
+                        ProfileSummarySection(
+                            summary: ClientProfileSample.summary,
+                            actions: ClientProfileSample.summaryActions
+                        )
+                        // No action yet: the case touched will open its quick
+                        // entry — the waitlist's, the wishlist's —, each with
+                        // its own plan. The section draws nothing when nothing
+                        // is missing.
+                        ProfileToCompleteSection(items: ClientProfileSample.profile.notCompleted) { _ in }
+                        ProfileDetailsSection(
+                            client: ClientProfileSample.client,
+                            contacts: services.contacts,
+                            alert: $alert
+                        )
+                        ProfilePreferencesSection(
+                            stated: ClientProfileSample.statedPreferences,
+                            workedOut: ClientProfileSample.workedOutPreferences
+                        )
+                        ProfileNotesSection(
+                            notes: ClientProfileSample.notes,
+                            total: ClientProfileSample.notesTotal
+                        )
+                    case .activity:
+                        // Nothing yet: empty room as high as the page shows
+                        // under the folded header, so the header can fold,
+                        // and stays folded when the tab is changed under it.
+                        Color.clear
+                            .frame(minHeight: max(scroll.visibleSize.height - Self.headerRoom, 0))
+                    }
+                } header: {
+                    ProfileActionsSection(
+                        unreadMessages: ClientProfileSample.unreadMessages,
+                        openTasks: ClientProfileSample.openTasks,
+                        scroll: scroll
+                    )
                 }
             }
-            .fullScreenCover(item: $editing) { details in
-                NavigationStack {
-                    ClientEditorView(client: details) { saved in
-                        profile.details = .loaded(saved)
-                        edits.record(saved)
-                    }
-                }
-            }
-            .onAppear(perform: recordViewOnce)
-            // Here, on a view that never changes, and not on `content`: the
-            // spinner giving way to the profile would cancel the loads under
-            // way. Each restarts when its part goes back to `.loading`.
-            .task(id: profile.details.isLoading) {
-                await load(\.details) { try await services.clients.details(id: clientID, using: session.api) }
-            }
-            .task(id: profile.summary.isLoading) {
-                await load(\.summary) { try await services.clients.summary(id: clientID, using: session.api) }
-            }
-            .task(id: profile.timeline.isLoading) {
-                await load(\.timeline) { try await services.clients.timeline(id: clientID, using: session.api) }
-            }
+            .padding(.horizontal, AppSpacing.screenInset)
+            // Past the side margins: x in it is the screen's.
+            .coordinateSpace(ProfileHeaderScroll.contentSpace)
+            .padding(.bottom, 32)
+        }
+        // Over the page and under the bar's buttons, which are iOS's.
+        .overlay(alignment: .top) {
+            ProfileHeaderVeil(place: .bar, scroll: scroll)
+        }
+        // Over the veil too, so it reads as it reaches the bar.
+        .overlay {
+            ProfileHeaderName(name: ClientProfileSample.name, place: .travelling, scroll: scroll)
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { $0.offsetFromRest } action: { _, offset in
+            scroll.scrolled(to: offset)
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { $0.contentInsets.top } action: { _, height in
+            scroll.barsHeight = height
+        }
+        // Already what shows between the bars, the insets left out.
+        .onScrollGeometryChange(for: CGSize.self) { $0.containerSize } action: { _, size in
+            scroll.visibleSize = size
+        }
+        .scrollTargetBehavior(ProfileHeaderSnap(end: scroll.headerEnd))
+        .scrollEdgeEffectHidden(true, for: .top)
+        .ambientBackground()
+        .navigationTitle(ClientProfileSample.name)
+        .toolbarTitleDisplayMode(.inline)
+        .toolbar { barItems }
+        .floorAlert($alert)
+        .onAppear(perform: recordViewOnce)
     }
 
-    /// The card shown: the details' once in, else the list's.
-    private var client: ClientItem? {
-        profile.details.value ?? card
-    }
+    // MARK: - Bar
 
-    /// The details, once in, of one of the signed-in associate's own clients
-    /// — the only ones they may edit; `nil` otherwise, and "Edit" is not
-    /// offered. The details rather than the list's card: they carry the
-    /// consents, and are the server's latest.
-    private var editableDetails: ClientItem? {
-        guard let details = profile.details.value, details.isAssigned(to: session.user?.id) else { return nil }
-        return details
-    }
-
-    /// The profile as soon as there is a card to show; until then a spinner,
-    /// or the error of details that failed — whose "Try again" asks for them
-    /// again.
-    @ViewBuilder
-    private var content: some View {
-        if let client {
-            ClientProfileContent(client: client, profile: $profile)
-        } else if let error = profile.details.error {
-            LoadFailureView(title: String(localized: "Couldn't load this client"), error: error) {
-                profile.details = .loading
+    /// The name's place, then "+" and the star, each in its own glass. No
+    /// action yet: adding to a client and favourites have their own plans.
+    @ToolbarContentBuilder
+    private var barItems: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            ProfileNameLanding(name: ClientProfileSample.name, scroll: scroll)
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {} label: {
+                HStack { Image(systemName: "plus") }
             }
-        } else {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityLabel(String(localized: "Add a gift, visit, note, wishlist or waitlist item"))
+            .barButtonStyle()
+        }
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {} label: {
+                HStack { Image(systemName: "star") }
+            }
+            .accessibilityLabel(String(localized: "Add to favourites"))
+            .barButtonStyle()
         }
     }
 
-    /// Asks for one part while it is on its way, and puts in what comes back.
-    /// A part loaded or failed is left as it is: a page coming back does not
-    /// ask again for what it has.
-    private func load<Value>(
-        _ part: WritableKeyPath<ClientProfile, Loadable<Value>>,
-        _ fetch: () async throws -> Value
-    ) async {
-        guard profile[keyPath: part].isLoading else { return }
-        do {
-            profile[keyPath: part] = .loaded(try await fetch())
-        } catch {
-            // Leaving the tab cancels the load, which `APIClient` reports as a
-            // network error: not a failure — the part stays on its way, asked
-            // for again when the page comes back.
-            guard !Task.isCancelled else { return }
-            profile[keyPath: part] = .failed(error)
-        }
-    }
+    // MARK: - View record
 
     /// Records this navigation's view, once, without making the screen wait.
     /// A failure — no network, an unknown client — is logged, never shown:
@@ -163,205 +242,62 @@ struct ClientProfileView: View {
     }
 }
 
-/// What the profile shows once there is a card: who the client is, the notice
-/// of a part that failed, the tabs, then the sections of the tab picked. A
-/// view of its own so a preview can show it on a made-up profile, without a
-/// server.
-private struct ClientProfileContent: View {
-    let client: ClientItem
-    @Binding var profile: ClientProfile
+/// The two tabs of a client's profile, under the actions: who the client is,
+/// and what happened with them.
+private enum ProfileTab {
+    case profile
+    case activity
+}
 
-    /// The two halves of the profile.
-    private enum Tab: Hashable {
-        /// Who the client is: summary, details, consents, dates, household,
-        /// tastes, lists, purchases and notes.
-        case profile
-        /// What happens with them: key figures, what is planned, what
-        /// happened.
-        case activity
-    }
-
-    /// The tab shown; "Profile" when the page opens.
-    @State private var tab = Tab.profile
+/// The name's place in the bar: where the name travelling from the page
+/// lands (`ProfileHeaderName`), measured here
+/// (`ProfileHeaderScroll.measure(landingFrame:)`). It draws nothing — the
+/// name is drawn over the page —, so no font here to keep in step with the
+/// name's: its size in the bar is the name's to say.
+///
+/// After the back button, as the mockup draws it, not in the bar's middle.
+/// iOS centres the title's area between the back button and the buttons on
+/// the right, and centres in it whatever it is given: a view sized to its
+/// content sits in the middle, a view wider than the area spills under the
+/// buttons, and a leading bar item folds "+" and the star into a "…" menu
+/// (all tried on iOS 27.2, 22/11). So the place gets the area's exact width
+/// — the page's less the buttons' (`barButtonsWidth`) —, and its left edge
+/// is where the name starts.
+///
+/// The name for VoiceOver once it is in the bar, as the page's own name is
+/// until then: down the page, the name is found where it is drawn.
+///
+/// A view of its own, in the page's file: reading the scroll here, the page
+/// itself is not drawn again as the name travels.
+private struct ProfileNameLanding: View {
+    let name: String
+    let scroll: ProfileHeaderScroll
 
     var body: some View {
-        List {
-            header
-
-            if let error = profile.firstError {
-                failureNotice(error)
+        Color.clear
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                scroll.measure(landingFrame: frame)
             }
-
-            Section {
-                Picker(String(localized: "Section"), selection: $tab) {
-                    Text("Profile").tag(Tab.profile)
-                    Text("Activity").tag(Tab.activity)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
-
-            switch tab {
-            case .profile:
-                ProfileSummarySection(summary: profile.summary)
-                ProfileDetailsSection(client: client, isLoading: profile.details.isLoading)
-                if let optIns = client.optIns {
-                    ProfileConsentsSection(optIns: optIns)
-                }
-                ProfileImportantDatesSection()
-                ProfileHouseholdSection()
-                ProfilePreferencesSection()
-                ProfileWaitlistSection()
-                ProfileWishlistSection()
-                ProfilePurchasesSection()
-                ProfileNotesSection()
-            case .activity:
-                ProfileMetricsSection()
-                ProfileTimelineSection(
-                    title: String(localized: "Upcoming"), timeline: profile.timeline, lines: \.upcoming,
-                    emptyMessage: String(localized: "Nothing planned")
-                )
-                ProfileTimelineSection(
-                    title: String(localized: "Recent activity"), timeline: profile.timeline, lines: \.past,
-                    emptyMessage: String(localized: "No activity yet")
-                )
-            }
-        }
-        .insetGroupedList()
-    }
-
-    /// The client's avatar, name and segment, above the tabs.
-    private var header: some View {
-        Section {
-            HStack(spacing: 16) {
-                InitialsAvatar(name: client.displayName ?? "", size: 56)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(client.displayLabel)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(Color(.OnSurface.textPrimary))
-
-                    if let segment = client.segment, !segment.isEmpty {
-                        Text(segment)
-                            .font(.subheadline)
-                            .foregroundStyle(Color(.OnSurface.textSecondary))
-                    }
-                }
-
-                Spacer(minLength: 0)
-            }
-            // One element for VoiceOver: the name, then the segment. The
-            // avatar stays hidden, the name it abbreviates is beside it.
-            .accessibilityElement(children: .combine)
-            .listRowInsets(.insetGroupedRowInsets)
-        }
-    }
-
-    /// The one notice for every part that failed — their sections hidden —
-    /// with why, and "Try again", which asks for all of them again. An
-    /// `EmptySectionCard` on the background like the tabs.
-    private func failureNotice(_ error: any Error) -> some View {
-        Section {
-            EmptySectionCard(
-                icon: {
-                    Image(systemName: "exclamationmark.triangle")
-                        .foregroundStyle(Color(.OnCanvas.textPrimary))
-                        .accessibilityHidden(true)
-                },
-                message: String(localized: "Part of this profile couldn't be loaded. \(error.localizedDescription)"),
-                action: EmptySectionAction(label: String(localized: "Try again")) {
-                    profile.retryFailed()
-                }
-            )
-            // One element for VoiceOver: the message, then its button.
-            .accessibilityElement(children: .combine)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-        }
+            // 3 pt more after the back button, 8 pt before "+": a long name
+            // is cut clear of it.
+            .padding(.leading, 3)
+            .padding(.trailing, 8)
+            .frame(width: max(scroll.visibleSize.width - ClientProfileView.barButtonsWidth, 0))
+            // A clear colour is no element of its own: made one, it reads the
+            // name.
+            .accessibilityElement()
+            .accessibilityLabel(name)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHidden(scroll.nameProgress < 1)
     }
 }
 
 // MARK: - Previews
 
-/// A card as the client list shows it, before the details: no address nor consents.
-private let previewClient = ClientItem(
-    id: "1", firstName: "Alice", lastName: "Martinez", segment: "VIC",
-    storeCode: "90917634296", storeName: "Regent Street",
-    salesAssociateExternalId: "378970372512460673", salesAssociateName: "Elie Buff",
-    primaryEmail: "alice.martinez@example.com", primaryPhone: "+33 6 12 34 56 78",
-    salutation: "misses",
-    preferredLanguage: "fr"
-)
-
-/// The same client, complete, as their details serve them.
-private let previewDetails = ClientItem(
-    id: "1", firstName: "Alice", lastName: "Martinez", segment: "VIC",
-    storeCode: "90917634296", storeName: "Regent Street",
-    salesAssociateExternalId: "378970372512460673", salesAssociateName: "Elie Buff",
-    primaryEmail: "alice.martinez@example.com", primaryPhone: "+33 6 12 34 56 78",
-    salutation: "misses",
-    address: ClientItem.Address(
-        street: "12 Rue du Faubourg Saint-Honoré", postalCode: "75008",
-        city: "Paris", state: nil, country: "FR"
-    ),
-    preferredLanguage: "fr",
-    optIns: ClientItem.OptIns(email: true, directMessage: true, call: false, wechat: false, line: false)
-)
-
-#Preview("Loaded") {
-    @Previewable @State var profile = ClientProfile(
-        clientID: "1",
-        details: .loaded(previewDetails),
-        summary: .loaded(ClientSummary(
-            title: "A loyal outerwear client",
-            brief: "With the house since 2022, Alice buys outerwear each season and came for a fitting last week.",
-            prose: "",
-            nextStep: "Call her about the new coats arriving on Friday.",
-            mood: .positive
-        )),
-        timeline: .loaded(ClientTimeline(
-            upcoming: [
-                ClientTimelineItem(
-                    id: "e1", kind: .event, date: .now.addingTimeInterval(86_400), status: "PLANNED",
-                    title: "Fitting", subtitle: [.reason("BACK_IN_STOCK"), .meetingType("IN_PERSON")]
-                ),
-            ],
-            past: [
-                ClientTimelineItem(
-                    id: "t1", kind: .transaction, date: .now.addingTimeInterval(-604_800), status: "PAID",
-                    title: "VESTE ACACIA", subtitle: [.itemCount(1), .amount(890, currency: "EUR")]
-                ),
-            ]
-        ))
-    )
+// The trait brings the session and the services the page records its view
+// with: the request fails, as without a server, and is only logged.
+#Preview("Header", traits: .searchOptionsSampleData) {
     NavigationStack {
-        ClientProfileContent(client: previewDetails, profile: $profile)
-            .ambientBackground()
-            .navigationTitle("Alice Martinez")
-            .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-#Preview("Loading from a list") {
-    @Previewable @State var profile = ClientProfile(clientID: "1")
-    NavigationStack {
-        ClientProfileContent(client: previewClient, profile: $profile)
-            .ambientBackground()
-            .navigationTitle("Alice Martinez")
-            .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-#Preview("Summary failed") {
-    @Previewable @State var profile = ClientProfile(
-        clientID: "1", summary: .failed(AppError.server(statusCode: 502))
-    )
-    NavigationStack {
-        ClientProfileContent(client: previewClient, profile: $profile)
-            .ambientBackground()
-            .navigationTitle("Alice Martinez")
-            .navigationBarTitleDisplayMode(.inline)
+        ClientProfileView(clientID: "1") { _ in }
     }
 }

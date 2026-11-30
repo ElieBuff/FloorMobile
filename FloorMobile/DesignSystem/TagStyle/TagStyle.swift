@@ -5,18 +5,22 @@
 
 import SwiftUI
 
-/// How big a tag is (`View.tagStyle`): the two sizes the mockups draw, each
-/// with its height, its text role and its margins — which go together, so a
-/// size is a name and not a height.
+/// How big a tag is (`View.tagStyle`): the three sizes the mockups draw,
+/// each with its height, its text role and its margins — which go together,
+/// so a size is a name and not a height.
 ///
 /// Not iOS's `ControlSize`, which the app's buttons take: it has five cases
-/// where two tags are drawn — a `.tagStyle(.small)` would quietly draw the
+/// where three tags are drawn — a `.tagStyle(.small)` would quietly draw the
 /// regular one —, and a tag is no control. Here, only a size that exists can
 /// be asked for.
 enum TagSize {
     /// At least 20 pt high, 11 pt Medium (`AppFont.tag`), 8 pt on each side:
     /// a client's segment in a list row.
     case regular
+    /// At least 26 pt high, 12 pt Semibold (`AppFont.tagMedium`), 10 pt on
+    /// each side: a client's segment and "Recent" under their name, in their
+    /// profile.
+    case medium
     /// At least 34 pt high, 13 pt Medium (`AppFont.tagLarge`), 14 pt on each
     /// side: what Tolby understood of a sentence, in "Your description".
     case large
@@ -25,6 +29,7 @@ enum TagSize {
     fileprivate var font: AppFont {
         switch self {
         case .regular: .tag
+        case .medium: .tagMedium
         case .large: .tagLarge
         }
     }
@@ -33,16 +38,18 @@ enum TagSize {
     fileprivate var horizontalPadding: CGFloat {
         switch self {
         case .regular: 8
+        case .medium: 10
         case .large: 14
         }
     }
 
     /// Above and below the text's line: with it, the mockup's height at the
-    /// default text size — 3 + 14 + 3, 8 + 18 + 8 —, growing with a larger
-    /// one.
+    /// default text size — 3 + 14 + 3, 5 + 16 + 5, 8 + 18 + 8 —, growing
+    /// with a larger one.
     fileprivate var verticalPadding: CGFloat {
         switch self {
         case .regular: 3
+        case .medium: 5
         case .large: 8
         }
     }
@@ -51,6 +58,7 @@ enum TagSize {
     fileprivate var minHeight: CGFloat {
         switch self {
         case .regular: 20
+        case .medium: 26
         case .large: 34
         }
     }
@@ -134,7 +142,7 @@ extension View {
             .tagStyle(
                 .large,
                 foreground: Color(.OnSurface.textSecondary),
-                border: AppBorder(color: Color(.OnSurface.textSecondary), dash: [3, 3])
+                border: .dashed(Color(.OnSurface.textSecondary))
             )
     }
     .padding()

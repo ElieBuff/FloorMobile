@@ -16,7 +16,7 @@ nonisolated enum ClientFilterChoice: Hashable, Sendable {
     case value(ref: String, parameters: [String: String] = [:])
     /// A filter a sentence described, as a pill: its label, to show it again
     /// when "Sort & filter" reopens, and its condition, sent back whole.
-    case filter(ClientFilterItem)
+    case filter(ClientTextFilter)
 
     /// The value's `ref`; `nil` for a sentence's filter, which has none, so a
     /// lookup by a value's `ref` never finds a pill.
@@ -28,10 +28,10 @@ nonisolated enum ClientFilterChoice: Hashable, Sendable {
     }
 
     /// The sentence's filter; `nil` for a value of the tenant's filters.
-    var item: ClientFilterItem? {
+    var textFilter: ClientTextFilter? {
         switch self {
         case .value: nil
-        case .filter(let item): item
+        case .filter(let filter): filter
         }
     }
 }

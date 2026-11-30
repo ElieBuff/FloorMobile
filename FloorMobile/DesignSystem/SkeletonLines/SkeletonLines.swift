@@ -8,7 +8,9 @@ import SwiftUI
 /// Grey bars standing in for lines of text that are on their way — the
 /// skeleton of a section whose content loads on its own, so a page shows its
 /// shape before its words (a client's profile, where the AI summary can take
-/// 40 s).
+/// 40 s). Without a caller while that profile is rebuilt on made-up data
+/// (`ClientProfileView`, 22/11): its summary and details sections bring it
+/// back.
 ///
 /// No text inside, unlike `.redacted(reason: .placeholder)` over made-up
 /// values: nothing to invent, nothing to translate. Hidden from VoiceOver,

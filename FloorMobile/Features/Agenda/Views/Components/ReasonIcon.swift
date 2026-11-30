@@ -10,18 +10,13 @@ import SwiftUI
 ///
 /// The two have to be the same object: the picker is where the advisor learns
 /// which mark means which reason, and the row is where that learning is spent.
+///
+/// The app's icon tile (`IconTile`), in the reason's own colours.
 struct ReasonIcon: View {
     let reason: Reason
 
     var body: some View {
-        reason.icon
-            .renderingMode(.template)
-            .resizable()
-            .scaledToFit()
-            .frame(width: 18, height: 18)
-            .foregroundStyle(reason.fillColor)
-            .frame(width: 36, height: 36)
-            .background(reason.tintColor, in: RoundedRectangle(cornerRadius: AppRadius.small))
+        IconTile(icon: reason.icon, tint: reason.fillColor, fill: reason.tintColor)
     }
 }
 

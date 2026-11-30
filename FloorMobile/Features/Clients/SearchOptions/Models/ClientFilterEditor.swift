@@ -103,7 +103,7 @@ final class ClientFilterEditor {
         }
         guard let text = draft.pendingText else { return }
         do {
-            let answer = try await services.clients.filterItems(from: text, using: session.api)
+            let answer = try await services.clients.textFilters(from: text, using: session.api)
             guard !Task.isCancelled else { return }
             draft.receive(answer)
         } catch {
@@ -114,8 +114,7 @@ final class ClientFilterEditor {
 
     /// What a failed request for a sentence's filters says. Any network error
     /// — no connection, or a server silent past the request's 90 s — says the
-    /// same, as in `ClientsView.failedFirstPage`: no look into
-    /// `AppError.network`'s underlying error.
+    /// same: no look into `AppError.network`'s underlying error.
     private static func failure(for error: Error) -> String {
         if case .network? = error as? AppError {
             String(localized: "Reading a sentence needs a connection")

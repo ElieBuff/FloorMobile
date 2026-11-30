@@ -28,6 +28,9 @@ import SwiftUI
 /// IntelligencePebble(size: 16)
 /// IntelligencePebble(size: 80, motion: .listening)
 /// ```
+///
+/// Beside a few words in Tolby's violet, it comes with them:
+/// `IntelligenceLabel`.
 struct IntelligencePebble: View {
     /// The pebble's width and height at rest, in points.
     let size: CGFloat

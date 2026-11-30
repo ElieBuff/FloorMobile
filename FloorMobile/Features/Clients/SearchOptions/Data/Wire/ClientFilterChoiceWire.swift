@@ -29,8 +29,8 @@ nonisolated enum ClientFilterChoiceWire {
             switch choice {
             case .value(let ref, let parameters):
                 self = .filterRef(ref: ref, params: parameters.isEmpty ? nil : parameters)
-            case .filter(let item):
-                self = .filter(item.condition)
+            case .filter(let filter):
+                self = .filter(filter.condition)
             }
         }
 

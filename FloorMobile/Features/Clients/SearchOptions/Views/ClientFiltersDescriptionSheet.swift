@@ -39,7 +39,7 @@ struct ClientFiltersDescriptionSheet: View {
 
     /// The filters Tolby understood, once, on "Apply" — none when it
     /// understood nothing.
-    private let onApply: ([ClientFilterItem]) -> Void
+    private let onApply: ([ClientTextFilter]) -> Void
 
     /// The draft the sentence is read on — made of the sentence alone —, and
     /// its reading.
@@ -56,14 +56,14 @@ struct ClientFiltersDescriptionSheet: View {
     /// touched, and on nothing else of its draft: with its pills, the card
     /// would list an earlier description's filters as understood from this
     /// one, before the sentence is even read.
-    init(sentence: String, onApply: @escaping ([ClientFilterItem]) -> Void) {
+    init(sentence: String, onApply: @escaping ([ClientTextFilter]) -> Void) {
         self.init(draft: ClientFilterDraft(text: sentence), onApply: onApply)
     }
 
     /// On a draft as it stands: the previews', which show a sentence already
     /// read. `fileprivate`, a `#Preview` being a type of its own in this
     /// file.
-    fileprivate init(draft: ClientFilterDraft, onApply: @escaping ([ClientFilterItem]) -> Void) {
+    fileprivate init(draft: ClientFilterDraft, onApply: @escaping ([ClientTextFilter]) -> Void) {
         self.onApply = onApply
         _editor = State(initialValue: ClientFilterEditor(draft: draft))
     }
@@ -136,10 +136,10 @@ struct ClientFiltersDescriptionSheet: View {
     /// Active on an answer only (`ClientFilterDraft.hasAnswer`): greyed
     /// while Tolby works and when the reading failed, as the mockup draws it,
     /// and before the sentence is sent. Every answer of the server's carries
-    /// filters or parts not understood (`ClientFilterItems`).
+    /// filters or parts not understood (`ClientTextFilters`).
     private var applyButton: some View {
         Button(String(localized: "Apply")) {
-            onApply(editor.draft.filterItems)
+            onApply(editor.draft.textFilters)
             dismiss()
         }
         .disabled(!editor.draft.hasAnswer)
@@ -172,32 +172,23 @@ private struct ClientFiltersProcessingCard: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     /// Whether what the answer says has come on screen: set once, as it
-    /// appears. The tags' capsules and "Not understood" come in on it, from
-    /// the same instant (decision of 18/11, where the mockup holds "Not
-    /// understood" back). Once for each time the sheet opens: an answer that
-    /// comes after a failure and "Try again" finds it set, and shows its
-    /// capsules and "Not understood" at rest — too rare to be worth the code.
+    /// appears. "Not understood" comes in on it, from the instant the tags'
+    /// capsules do (`.intelligenceArrival`; decision of 18/11, where the
+    /// mockup holds "Not understood" back). Once for each time the sheet
+    /// opens: an answer that comes after a failure and "Try again" finds it
+    /// set, and shows "Not understood" at rest — too rare to be worth the
+    /// code.
     @State private var hasArrived = false
 
     /// The card, the mockup's: its corners, and the margins inside it.
     private static let radius: CGFloat = 20
     private static let insets = EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16)
-    /// The card's titles, the mockup's 12 pt semibold: "Tolby is working it
-    /// out…", "Tolby understood", "Not understood".
-    private static let titleFont: Font = .caption.weight(.semibold)
     /// The tags, the mockup's: the room between two of a line and between two
     /// lines, and how long after the one before a filter understood comes in.
     private static let tagSpacing: CGFloat = 8
     private static let tagStagger: TimeInterval = 0.22
-    /// A filter's capsule as it comes in, the mockup's (`paCap`): from this
-    /// scale to its own, and into view, in `capsuleDuration`.
-    private static let capsuleStartScale = 0.9
-    private static let capsuleDuration: TimeInterval = 0.28
     /// "Not understood" fading in, the mockup's (`paFade`).
     private static let fadeDuration: TimeInterval = 0.4
-    /// The dashes of a part not understood's outline, and the gaps between
-    /// them: what a browser draws for the mockup's 1 pt dashed border.
-    private static let notUnderstoodDash: [CGFloat] = [3, 3]
     /// The skeleton, the mockup's: two pills to come — as high as the tags
     /// that take their place (`TagSize.large`), to keep in step with it —,
     /// then a line — its height, and its share of the card's width.
@@ -237,19 +228,6 @@ private struct ClientFiltersProcessingCard: View {
             .padding(.top, 16)
     }
 
-    /// The card's title: Tolby's pebble, then `words` — "Tolby is working it
-    /// out…", "Tolby understood" —, which bring their own colour, in the
-    /// titles' font.
-    private func title(@ViewBuilder _ words: () -> some View) -> some View {
-        HStack(spacing: 8) {
-            // 12 pt drawn in a box of 16, the mockup's.
-            IntelligencePebble(size: 12)
-                .frame(width: 16, height: 16)
-            words()
-                .font(Self.titleFont)
-        }
-    }
-
     // MARK: - Working
 
     /// "Tolby is working it out…": the pebble, the words in Tolby's violet and
@@ -257,7 +235,7 @@ private struct ClientFiltersProcessingCard: View {
     /// come. One element for VoiceOver, which reads the words.
     private var working: some View {
         VStack(alignment: .leading, spacing: 12) {
-            title {
+            IntelligenceLabel {
                 TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isMotionPaused)) { context in
                     Text(workingWords(at: context.date))
                 }
@@ -372,24 +350,23 @@ private struct ClientFiltersProcessingCard: View {
     /// filter"'s. A tag stays on one line, cut with an ellipsis past the
     /// card's width — a long part not understood; VoiceOver reads it whole.
     private var understood: some View {
-        let items = draft.filterItems
+        let filters = draft.textFilters
         let parts = draft.notUnderstood
         return VStack(alignment: .leading, spacing: 12) {
-            if !items.isEmpty {
+            if !filters.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    title {
+                    IntelligenceLabel {
                         Text("Tolby understood")
-                            .foregroundStyle(Color(.Pebble.deep))
                             .accessibilityAddTraits(.isHeader)
                     }
                     FlowLayout(spacing: Self.tagSpacing, lineSpacing: Self.tagSpacing) {
-                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                            understoodTag(item.label, delay: Self.tagStagger * Double(index))
+                        ForEach(Array(filters.enumerated()), id: \.element.id) { index, filter in
+                            understoodTag(filter.label, delay: Self.tagStagger * Double(index))
                         }
                     }
                 }
             }
-            if !items.isEmpty, !parts.isEmpty {
+            if !filters.isEmpty, !parts.isEmpty {
                 CardDivider(inset: 0)
             }
             if !parts.isEmpty {
@@ -399,27 +376,23 @@ private struct ClientFiltersProcessingCard: View {
         .onAppear { hasArrived = true }
     }
 
-    /// Whether what the answer says shows as it rests: once it has arrived,
-    /// and from the start under Reduce Motion, where nothing comes in.
+    /// Whether "Not understood" shows as it rests: once the answer has
+    /// arrived, and from the start under Reduce Motion, where nothing comes
+    /// in.
     private var isSettled: Bool {
         hasArrived || reduceMotion
     }
 
     /// A filter Tolby understood, as the mockup brings it in, `delay` after
-    /// the answer arrives: its capsule grows into view (`paCap`), and its
-    /// label — the server's words, already in the associate's language —
-    /// comes in as what the intelligence writes (`.intelligenceReveal`), on
-    /// the same delay.
+    /// the answer arrives: its capsule grows into view
+    /// (`.intelligenceArrival`), and its label — the server's words, already
+    /// in the associate's language — comes in as what the intelligence
+    /// writes (`.intelligenceReveal`), on the same delay.
     private func understoodTag(_ label: String, delay: TimeInterval) -> some View {
         Text(verbatim: label)
             .intelligenceReveal(delay: delay)
             .tagStyle(.large, background: Color(.OnSurface.surfaceFaint), foreground: Color(.Pebble.deep))
-            .scaleEffect(isSettled ? 1 : Self.capsuleStartScale)
-            .opacity(isSettled ? 1 : 0)
-            .animation(
-                .timingCurve(0.2, 0.8, 0.2, 1, duration: Self.capsuleDuration).delay(delay),
-                value: hasArrived
-            )
+            .intelligenceArrival(delay: delay)
     }
 
     /// "Not understood" over the parts of the sentence no filter covers, each
@@ -432,7 +405,8 @@ private struct ClientFiltersProcessingCard: View {
         let brown = Color(.Accent.notUnderstood)
         return VStack(alignment: .leading, spacing: 8) {
             Text("Not understood")
-                .font(Self.titleFont)
+                // As Tolby's own titles are written (`IntelligenceLabel`).
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(brown)
                 .accessibilityAddTraits(.isHeader)
             FlowLayout(spacing: Self.tagSpacing, lineSpacing: Self.tagSpacing) {
@@ -441,7 +415,7 @@ private struct ClientFiltersProcessingCard: View {
                         .tagStyle(
                             .large,
                             foreground: brown,
-                            border: AppBorder(color: brown.opacity(0.55), dash: Self.notUnderstoodDash)
+                            border: .dashed(brown.opacity(0.55))
                         )
                 }
             }
@@ -527,7 +501,7 @@ private extension ClientFilterDraft {
         let sentence = "VIC clients on WhatsApp who like red"
         return ClientFilterDraft(
             options: ClientSearchOptions(
-                filters: understood.map { .filter(ClientFilterItem(label: $0, condition: .null)) }
+                filters: understood.map { .filter(ClientTextFilter(label: $0, condition: .null)) }
             ),
             text: sentence,
             lastFetched: sentence,

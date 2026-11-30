@@ -14,17 +14,23 @@ import SwiftData
 /// the device, takes no container. A missing injection surfaces as SwiftUI's
 /// standard "no Observable object of type" runtime error — no throwaway
 /// container.
+///
+/// With them, the one service that is not the app's data: the phone's
+/// contacts (`PhoneContactService`), the phone's own unless a test or a
+/// preview hands another.
 @Observable
 final class AppServices {
     let aiActions: AIActionService
     let agenda: AgendaService
     let clients: ClientService
+    let contacts: PhoneContactService
     let setup: SetupService
 
-    init(container: ModelContainer) {
+    init(container: ModelContainer, contacts: PhoneContactService = .system()) {
         aiActions = AIActionService(modelContainer: container)
         agenda = AgendaService(modelContainer: container)
         clients = ClientService()
+        self.contacts = contacts
         setup = SetupService(modelContainer: container)
     }
 }

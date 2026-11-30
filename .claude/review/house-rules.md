@@ -25,9 +25,13 @@ provide (`TaskActions` documents why it does). Copying the closest precedent is 
 
 **The right place.**
 - A feature is `Features/<Feature>/{Data,Models,Views}` — three folders, not one more. `Data/` holds the endpoint,
-  the service and the wire types; `Models/` what the data *is* and every rule testable without a view (with
-  `Models/Enums/` and `Models/Drafts/` past half a dozen files); `Views/` the views (`Components/`, `Sections/`,
-  `Details/`, `Pickers/`). Two entities with distinct vocabularies in one feature get a sub-folder each, as
+  the service and the wire types; `Models/` what the data *is* and every rule about the data testable without a view
+  (with `Models/Enums/` and `Models/Drafts/` past half a dozen files); `Views/` the views (`Components/`, `Sections/`,
+  `Details/`, `Pickers/`). How a screen moves — how far a page has scrolled, how a header folds — is not data: it
+  sits with the views that read it, and the pieces of one part of a screen in `Views/Components/<Part>/`, its
+  sections in `Views/Sections/<Part>/` (the user's rule, 2026-11-22: `ProfileHeaderScroll` in
+  `Clients/Profile/Views/Components/Header/`, the header's two sections in `Views/Sections/Header/`, as `SearchPages`
+  sits with `PagedSearchList`). Two entities with distinct vocabularies in one feature get a sub-folder each, as
   `Agenda/{Events,Tasks}` does — or the second one alone, beside the first at the feature's root, as
   `Clients/SearchOptions/` does for the sorts and filters of "My Clients", and `Clients/Profile/` for a client's
   profile — never one folder per screen. Tests
@@ -58,7 +62,7 @@ server answer that is not stored is converted to a value all the same (`ClientIt
 service returns models or values, never a page of wire types. The exception: a value the app carries without ever
 interpreting it — a filter's condition from a sentence (`client/text-filters`), kept as `JSONValue`
 (`Core/Networking/JSONValue.swift`) until the search, only compared whole with another (`ClientFilterDraft.apply`) —
-stays as it came, in the model too (`ClientFilterItem.condition`).
+stays as it came, in the model too (`ClientTextFilter.condition`).
 
 **Reuse.** Before anything new, inventory `DesignSystem/`, `Core/Extensions/`, `Core/Models/`,
 `Features/*/Views/Components/` and the models' extensions, and start from what the app already does.
@@ -89,7 +93,9 @@ adds its reset there). A missing one is a finding. Clients are not a local entit
 they are read from the server and kept nowhere on the device — a plan that stores them again needs the user's word.
 
 **Clean, by Apple's and the industry's standards.**
-- One type per file, named for what it is (a tightly coupled companion type may share its file); protocol /
+- One type per file, named for what it is — except a type or a view only one view uses: it lives in that view's
+  file, after it (private unless a test reads it), and gets a file of its own once several views read it (the user's
+  rule, 2026-11-22); protocol /
   implementation and test-double naming as `floor-dev` sets it.
 - A file only previews use (a `PreviewModifier` and its data) starts with `Preview_` (`Preview_SearchOptionsSampleData.swift`;
   the user's decision, 2026-10-26). Its type keeps a Swift name without an underscore; a view's `#Preview`s stay at
@@ -102,6 +108,12 @@ they are read from the server and kept nowhere on the device — a plan that sto
   systematic DTOs, DI containers.
 - A small surface, no duplication, no dead code, no "temporary" branch without an owner. Names that say what the
   thing does. Readable beats clever.
+- A class or a view is not made more complicated than it needs (the user's rule, 2026-11-22): no constant,
+  property, parameter or type that earns nothing. In a view, not one `static let` per number: a setting that
+  belongs to a component lives in that component (`IntelligenceReveal.Form.startDelay`, `IntelligencePebble(box:)`),
+  a number used once stays inline with a word of comment, and an existing token comes before a new number. A named
+  constant stays right for a number used several times, one a test reads, or a design-system component's own
+  setting (`TagSize`).
 
 **Documented.** The comments are the context the next AI reads before it writes in a file; the code already sets the
 standard. Every type and non-trivial function has a `///` comment that says **what** it does, then **why** it is built
@@ -116,7 +128,11 @@ comment that paraphrases the code, no history ("used to…"). In English, like t
 - Colours from the asset catalog's generated symbols (`Color(.Base.ink)`, `Color(.OnSurface.textSecondary)`…), fonts
   as SwiftUI text styles (Dynamic Type) — a text role of the new design through `.appFont(_:)` (`AppFont`), which keeps
   the text style when one matches the mockup, scales its own numbers otherwise, and sets every role's line height (a
-  text style's own grows with the device's languages) —, and the
+  text style's own grows with the device's languages). **Not one role per text** (the user's rule, 2026-11-22): a text
+  an iOS style draws, even a point off the mockup, takes that style where it is written, the gap said; numbers only one
+  screen uses stay in that screen; a role is added only when several screens write the same thing or a design-system
+  component needs it, and with the user's word — a missing `AppFont` role is a question for the user, not a finding
+  —, and the
   `DesignSystem/Tokens/` values (`AppRadius`, `AppShadow`, `AppBorder`, `AppSpacing`). A number used once stays a
   literal in the view: `AppSpacing`'s own rule.
 - An `accessibilityLabel` on every icon button; empty, loading and error states (`ContentUnavailableView`,
@@ -152,15 +168,15 @@ such cost. In both cases, the evidence is the existing code or the `floor-dev` r
   names the change.
 - **Client search.** The server searches, typos and all. The Clients tab always asks it first:
   `client/search?scope=mine`, with or without a sort or filters, its text from `ClientsView.searchMinimumLength`
-  characters (the view's call, never the endpoint's — `ClientsView.searchText`, tested), interactive
+  characters (the view's call, never the endpoint's — `ClientsView.text`), interactive
   (`Endpoint.interactive`). The text comes from the list's own search field, under the title and folded as the list
   scrolls (`.searchable`, navigation bar drawer, 15/11). Touched, the field shows the associate's recent clients
-  (`client/recent`, kept in memory by `RecentClients`, asked again each time the list comes on screen, a failure
-  ignored) until the text is long enough — none, the list stays (`ClientsView.showsRecents`, tested); the device
+  (`client/recent`, kept in memory by `ClientsView`'s own `@State`, asked again each time the list comes on screen,
+  a failure ignored) until the text is long enough — none, the list stays (`ClientsView.showsRecents`); the device
   stores no client, recent or not (the user's decision, 2026-11-19): the server is the list's only source, through
   `PagedSearchList`. A first page that fails — no connection, a silent server, a 503 `search_timeout` — shows the
-  failure in the list's place, under a title that says what needed the connection (`ClientsView.failureTitle`,
-  tested); nothing stands in for the server. "All Brand" is gone (12/11): nothing asks `client/search` without a
+  failure in the list's place, `PagedSearchList`'s own (`LoadFailureView`, "Search failed", the user's decision,
+  2026-11-21); nothing stands in for the server. "All Brand" is gone (12/11): nothing asks `client/search` without a
   scope. The device does not reimplement the server's search rules (`floor_search_fold`, the shared vectors in
   `../FloorPlatform/floor/packages/domain/test/client-search.vectors.json`).
 - **SPM dependencies** only with a real added value over the native APIs.

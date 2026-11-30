@@ -102,9 +102,9 @@ struct ClientSortFilterView: View {
                 // One section for every group, so the list draws its
                 // hairline between two of them and none above the first. A
                 // tenant without filters still shows Tolby's.
-                if !filters.isEmpty || !editor.draft.filterItems.isEmpty {
+                if !filters.isEmpty || !editor.draft.textFilters.isEmpty {
                     Section {
-                        if !editor.draft.filterItems.isEmpty {
+                        if !editor.draft.textFilters.isEmpty {
                             tolbyRow
                         }
                         ForEach(filters) { filter in
@@ -341,7 +341,7 @@ struct ClientSortFilterView: View {
     }
 
     /// "Powered by Tolby": the filters a description gave
-    /// (`ClientFilterDraft.filterItems`), the first of the groups, as the
+    /// (`ClientFilterDraft.textFilters`), the first of the groups, as the
     /// mockup draws it (`C-Filtres-Applique-Noir`) — each a pill in ink, as
     /// one chosen, with its cross, under the server's label, already in the
     /// associate's language. No count beside the title, no violet: they are
@@ -350,7 +350,7 @@ struct ClientSortFilterView: View {
     private var tolbyRow: some View {
         groupRow(
             ClientFilterGroup(title: String(localized: "Powered by Tolby")) {
-                ForEach(editor.draft.filterItems) { item in
+                ForEach(editor.draft.textFilters) { textFilter in
                     // One of Tolby's filters has no "not chosen" to go back
                     // to: letting go of it is taking it off. So a touch on
                     // the pill removes it as its cross does — the mockup's
@@ -358,11 +358,11 @@ struct ClientSortFilterView: View {
                     Pill(
                         isSelected: true,
                         isRemovable: true,
-                        accessibilityLabel: item.label,
-                        onToggle: { _ in editor.draft.remove(item) },
-                        onRemove: { editor.draft.remove(item) }
+                        accessibilityLabel: textFilter.label,
+                        onToggle: { _ in editor.draft.remove(textFilter) },
+                        onRemove: { editor.draft.remove(textFilter) }
                     ) {
-                        Text(verbatim: item.label)
+                        Text(verbatim: textFilter.label)
                     }
                 }
             }
@@ -566,8 +566,8 @@ struct ClientSortFilterView: View {
     // The list's options as "Show" left them: two filters a description gave.
     // Their conditions are never read here.
     let options = ClientSearchOptions(filters: [
-        .filter(ClientFilterItem(label: "Segment · VIC", condition: .object(["field": .string("client.segment")]))),
-        .filter(ClientFilterItem(label: "Opted in · WhatsApp", condition: .object(["field": .string("client.optIn")]))),
+        .filter(ClientTextFilter(label: "Segment · VIC", condition: .object(["field": .string("client.segment")]))),
+        .filter(ClientTextFilter(label: "Opted in · WhatsApp", condition: .object(["field": .string("client.optIn")]))),
     ])
 
     Color.clear

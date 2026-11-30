@@ -13,7 +13,7 @@ nonisolated extension Endpoint {
     /// store today, from the token): the app only says `scope=mine`.
     /// Interactive: the associate waits on it, so it fails fast — without a
     /// connection, the list shows the failure and offers to try again
-    /// (`ClientsView.failureTitle`).
+    /// (`PagedSearchList`).
     ///
     /// The text and the filters as `scopeItems` sends them; then the sort and
     /// the cursor. Without a text, the clients in the sort's order.
@@ -49,7 +49,7 @@ nonisolated extension Endpoint {
     }
 
     /// The filters a sentence the associate typed or dictated describes
-    /// (`ClientFilterItemsWire`), read by intelligence's client-query through
+    /// (`ClientTextFiltersWire`), read by intelligence's client-query through
     /// the BFF. Interactive — the associate waits on it, so it fails at once
     /// without a connection — but with a wait of its own: an LLM takes its
     /// time, and the server's waits are chained. Intelligence gives ai_engine
@@ -130,7 +130,7 @@ nonisolated extension Endpoint {
     /// The associate's last viewed clients, each once, the latest view first
     /// (`ClientWire.Recents`) — as many as the server keeps, its call alone.
     /// Asked each time the client list comes on screen, for its search field
-    /// to show them at once (`RecentClients`).
+    /// to show them at once (`ClientsView.refreshRecents`).
     ///
     /// Interactive: without a connection it fails at once instead of waiting
     /// for one — the field then says so and offers to try again, where it
@@ -148,8 +148,8 @@ nonisolated extension Endpoint {
     /// step with it: `scope=mine`, the associate's own clients; `q`, matching
     /// a name, an email or a phone, the closest first, sent as given —
     /// whether a text is long enough for the server is the view's call
-    /// (`ClientsView.searchMinimumLength`); and the filters picked, as a JSON
-    /// list (`ClientFilterChoiceWire`).
+    /// (`ClientsView.text`); and the filters picked, as a JSON list
+    /// (`ClientFilterChoiceWire`).
     private static func scopeItems(_ query: String?, filters: [ClientFilterChoice]) -> [URLQueryItem] {
         var items = [URLQueryItem(name: "scope", value: "mine")]
         if let query {

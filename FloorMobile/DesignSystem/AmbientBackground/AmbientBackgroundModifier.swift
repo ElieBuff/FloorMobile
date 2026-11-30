@@ -24,13 +24,10 @@ private struct AmbientBackgroundModifier: ViewModifier {
         content
             .scrollContentBackground(.hidden)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                // From rest, not from the content's origin: under a navigation
-                // bar a scrollable at rest sits at minus its top inset.
-                let travelled = geometry.contentOffset.y + geometry.contentInsets.top
                 // Capped where the shapes have left the screen: past that the
                 // value stops changing, and scrolling a long list no longer
                 // redraws a background that has nothing left to move.
-                return min(travelled, AmbientEllipse.reach(forWidth: geometry.containerSize.width))
+                min(geometry.offsetFromRest, AmbientEllipse.reach(forWidth: geometry.containerSize.width))
             } action: { _, newValue in
                 scrollOffset = newValue
             }

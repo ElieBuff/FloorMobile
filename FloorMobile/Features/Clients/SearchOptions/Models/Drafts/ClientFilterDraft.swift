@@ -149,13 +149,13 @@ nonisolated struct ClientFilterDraft: Equatable, Sendable {
     /// The pills, in their order: the filters Tolby understood — in "Sort &
     /// filter", those "Apply" handed it, beside the values picked; in "Your
     /// description", those of the sentence read.
-    var filterItems: [ClientFilterItem] {
-        options.filters.compactMap(\.item)
+    var textFilters: [ClientTextFilter] {
+        options.filters.compactMap(\.textFilter)
     }
 
-    /// Lets go of the pill `item`, by its `id` — two pills may read alike.
-    mutating func remove(_ item: ClientFilterItem) {
-        options.filters.removeAll { $0.item?.id == item.id }
+    /// Lets go of the pill `filter`, by its `id` — two pills may read alike.
+    mutating func remove(_ filter: ClientTextFilter) {
+        options.filters.removeAll { $0.textFilter?.id == filter.id }
     }
 
     /// What "Apply" of "Your description" does to "Sort & filter"'s draft:
@@ -167,8 +167,8 @@ nonisolated struct ClientFilterDraft: Equatable, Sendable {
     ///
     /// A filter whose condition a pill already carries is not added twice —
     /// checked against the pills as they grow, so two of one answer with the
-    /// same condition make one pill. By its condition, compared whole: an
-    /// item's `id` is new at each reading, and its label is the language
+    /// same condition make one pill. By its condition, compared whole: a
+    /// filter's `id` is new at each reading, and its label is the language
     /// model's wording. Two conditions that mean the same but are written
     /// differently both stay: the same clients, and a cross takes one off.
     ///
@@ -177,9 +177,9 @@ nonisolated struct ClientFilterDraft: Equatable, Sendable {
     /// Nor is there a ceiling here: past the server's 20 filters, values and
     /// pills together, the count and the search fail (400) until some are
     /// taken off — too rare to be worth the code.
-    mutating func apply(_ understood: [ClientFilterItem]) {
-        for item in understood where !filterItems.contains(where: { $0.condition == item.condition }) {
-            options.filters.append(.filter(item))
+    mutating func apply(_ understood: [ClientTextFilter]) {
+        for filter in understood where !textFilters.contains(where: { $0.condition == filter.condition }) {
+            options.filters.append(.filter(filter))
         }
         text = ""
     }
@@ -208,8 +208,8 @@ nonisolated struct ClientFilterDraft: Equatable, Sendable {
     /// Takes the answer for the sentence sent: its filters as this draft's
     /// pills — a reading's draft holds no other filter —, and what no filter
     /// covers. The same words are then not sent again.
-    mutating func receive(_ answer: ClientFilterItems) {
-        options.filters = answer.items.map(ClientFilterChoice.filter)
+    mutating func receive(_ answer: ClientTextFilters) {
+        options.filters = answer.filters.map(ClientFilterChoice.filter)
         notUnderstood = answer.notUnderstood
         lastFetched = pendingText
         pendingText = nil
@@ -227,7 +227,7 @@ nonisolated struct ClientFilterDraft: Equatable, Sendable {
     /// card on it (`ClientFiltersDescriptionSheet`) — no card before the
     /// sentence is sent, nor for an answer with neither.
     var hasAnswer: Bool {
-        !filterItems.isEmpty || !notUnderstood.isEmpty
+        !textFilters.isEmpty || !notUnderstood.isEmpty
     }
 
     /// The text as it is sent: trimmed.

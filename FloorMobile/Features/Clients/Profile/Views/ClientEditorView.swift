@@ -21,6 +21,10 @@ import SwiftUI
 /// drops it, and the next "Save" asks again. On success the form hands the
 /// client as the server answered back to the profile (`onSaved`), and
 /// closes; on failure it stays up, what was typed and signed still in it.
+///
+/// Opened by no screen while the profile is rebuilt on made-up data
+/// (`ClientProfileView`, 22/11): its "Edit" comes back with the profile's
+/// details section, where the mockup puts it.
 struct ClientEditorView: View {
     /// What the associate is editing.
     @State private var client: ClientItem

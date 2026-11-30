@@ -16,7 +16,15 @@
 ///   request still asked for: one of a search or a page left behind, coming
 ///   late, changes nothing;
 /// - a page lands once, and the next is asked for once, never after the last;
-/// - a client the server repeats on the next page is shown once.
+/// - a client the server repeats on the next page is shown once;
+/// - an item edited elsewhere takes the place of the one on screen
+///   (`replace`).
+///
+/// The screen holds them (`@State`) and lends them to the list, so it can
+/// write to them — and so they are there before the list, and outlive it:
+/// never started yet, or another search's when the list comes back. The list
+/// shows them as its own search does (`started`): pages of another search
+/// read as that search's, from nothing.
 nonisolated struct SearchPages<Item: Identifiable> {
     /// What is on screen, in the server's order.
     private(set) var items: [Item] = []
@@ -29,8 +37,9 @@ nonisolated struct SearchPages<Item: Identifiable> {
     private var nextCursor: String?
 
     /// The pages of `search`, nothing on screen yet: its first page is asked
-    /// for.
-    init(search: AnyHashable) {
+    /// for. Without a search, pages no list has started yet — the screen
+    /// that holds them creates them so, and its list starts them (`start`).
+    init(search: AnyHashable? = nil) {
         request = Request(search: search)
     }
 
@@ -48,8 +57,9 @@ nonisolated struct SearchPages<Item: Identifiable> {
     /// A page asked for. A change of any of its fields fetches a page.
     struct Request: Equatable {
         /// The search the page belongs to — its query and whatever else it
-        /// depends on, a sort or filters.
-        var search: AnyHashable
+        /// depends on, a sort or filters; `nil` until a list starts the
+        /// pages.
+        var search: AnyHashable?
         /// The page: `nil` for the first.
         var cursor: String? = nil
         /// Bumped by `retry(_:)`: the request changes, so the page is fetched
@@ -68,6 +78,17 @@ nonisolated struct SearchPages<Item: Identifiable> {
         nextCursor = nil
         request = Request(search: search)
         status = .loading
+    }
+
+    /// These pages as `search` shows them: themselves when they are its own,
+    /// else its pages from nothing — what `start` would make of them,
+    /// without touching them. So their request is the one `start` asks for:
+    /// a list that fetches on it fetches once, before and after it starts
+    /// the pages it was lent.
+    func started(_ search: AnyHashable) -> SearchPages {
+        var pages = self
+        pages.start(search)
+        return pages
     }
 
     /// Whether the page asked for is to fetch — not once it is on screen: back
@@ -89,6 +110,12 @@ nonisolated struct SearchPages<Item: Identifiable> {
         items += page.filter { !shown.contains($0.id) }
         nextCursor = next
         status = .loaded
+    }
+
+    /// Puts `item` in the place of the one on screen with its `id` — a
+    /// client edited from its profile; nothing when it is not on screen.
+    mutating func replace(_ item: Item) {
+        items.replace(item)
     }
 
     /// Notes that `request`'s page failed.

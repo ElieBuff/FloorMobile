@@ -9,9 +9,11 @@ import Testing
 @Suite("Search pages")
 struct SearchPagesTests {
 
-    /// A made-up result: an id is all the pages look at.
+    /// A made-up result: an id is all the pages look at — and a label, to
+    /// tell one edited since it landed.
     nonisolated private struct Match: Identifiable {
         let id: Int
+        var label = ""
     }
 
     private typealias Request = SearchPages<Match>.Request
@@ -223,5 +225,96 @@ struct SearchPagesTests {
         let nextPage = pages.request
         pages.retry(firstPage)
         #expect(pages.request == nextPage)
+    }
+
+    // MARK: - Pages lent by a screen
+
+    @Test("Pages no list has started are loading, with nothing on screen, and start with the first search")
+    func pagesNeverStarted() {
+        var pages = SearchPages<Match>()
+
+        #expect(pages.items.isEmpty)
+        #expect(pages.status == .loading)
+        #expect(pages.request.search == nil)
+
+        pages.start("mar")
+
+        #expect(pages.request == Request(search: "mar"))
+        let fetches = pages.beginFetch()
+        #expect(fetches)
+    }
+
+    @Test("Shown for their own search, the pages are themselves")
+    func shownForTheirOwnSearch() {
+        var pages = Self.pages()
+        pages.land(Self.matches(1...3), next: "page-2", for: pages.request)
+
+        let shown = pages.started("mar")
+
+        #expect(shown.request == pages.request)
+        #expect(shown.items.map(\.id) == [1, 2, 3])
+        #expect(shown.status == .loaded)
+    }
+
+    @Test("Shown for another search, the pages read as that search's from nothing, and stay as they were")
+    func shownForAnotherSearch() {
+        var pages = Self.pages()
+        pages.land(Self.matches(1...3), next: "page-2", for: pages.request)
+
+        let shown = pages.started("mart")
+
+        // A spinner, never the other search's list.
+        #expect(shown.items.isEmpty)
+        #expect(shown.status == .loading)
+        #expect(shown.request == Request(search: "mart"))
+        // The pages lent are untouched until the list starts them.
+        #expect(pages.items.map(\.id) == [1, 2, 3])
+        #expect(pages.request == Request(search: "mar"))
+        #expect(pages.status == .loaded)
+    }
+
+    @Test("Starting the pages asks for the request they were shown with: the list fetches once")
+    func startingKeepsTheRequestShown() {
+        // The list's task runs on the request shown, then starts the pages:
+        // a different request after that would run it — and fetch — again.
+        var neverStarted = SearchPages<Match>()
+        let shownBeforeAnySearch = neverStarted.started("mar").request
+        neverStarted.start("mar")
+        #expect(neverStarted.request == shownBeforeAnySearch)
+
+        var ofAnotherSearch = Self.pages()
+        ofAnotherSearch.land(Self.matches(1...3), next: "page-2", for: ofAnotherSearch.request)
+        ofAnotherSearch.requestNextPage()
+        let shownForTheNewSearch = ofAnotherSearch.started("mart").request
+        ofAnotherSearch.start("mart")
+        #expect(ofAnotherSearch.request == shownForTheNewSearch)
+    }
+
+    @Test("An item edited elsewhere takes its row's place, the pages otherwise as they were")
+    func editedItemIsReplaced() {
+        var pages = Self.pages()
+        let landed = [Match(id: 1, label: "Alice"), Match(id: 2, label: "Martin"), Match(id: 3, label: "Diego")]
+        pages.land(landed, next: "page-2", for: pages.request)
+        let request = pages.request
+
+        pages.replace(Match(id: 2, label: "Martine"))
+
+        #expect(pages.items.map(\.label) == ["Alice", "Martine", "Diego"])
+        #expect(pages.request == request)
+        #expect(pages.status == .loaded)
+        // The next page is still where it was.
+        pages.requestNextPage()
+        #expect(pages.request.cursor == "page-2")
+    }
+
+    @Test("An item that is not on screen changes nothing")
+    func unknownItemIsNotAdded() {
+        var pages = Self.pages()
+        pages.land(Self.matches(1...3), next: nil, for: pages.request)
+
+        pages.replace(Match(id: 9, label: "Martine"))
+
+        #expect(pages.items.map(\.id) == [1, 2, 3])
+        #expect(pages.status == .loaded)
     }
 }

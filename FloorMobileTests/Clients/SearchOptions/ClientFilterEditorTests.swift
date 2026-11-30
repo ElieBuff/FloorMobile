@@ -84,7 +84,7 @@ struct ClientFilterEditorTests {
 
         await editor.readSentence(session: world.session, services: world.services)
 
-        #expect(editor.draft.filterItems.map(\.label) == [
+        #expect(editor.draft.textFilters.map(\.label) == [
             "Clients VIP", "Plus de 10 000 € dépensés en 2026", "Sans opt-in email",
         ])
         #expect(!editor.draft.hasPendingText)
@@ -94,7 +94,7 @@ struct ClientFilterEditorTests {
     @Test("Filters read on a draft of the sentence alone go after another draft's pills; read again, they add nothing")
     func filtersReadAreApplied() async throws {
         let world = try World { _ in (200, try Fixture.data("client_text_filters")) }
-        let earlier = ClientFilterItem(label: "Habite Paris", condition: .object(["field": .string("client.city")]))
+        let earlier = ClientTextFilter(label: "Habite Paris", condition: .object(["field": .string("client.city")]))
         var sortAndFilter = ClientFilterDraft(
             options: ClientSearchOptions(filters: [.filter(earlier)]),
             text: "VIP clients"
@@ -102,9 +102,9 @@ struct ClientFilterEditorTests {
         let first = ClientFilterEditor(draft: ClientFilterDraft(text: sortAndFilter.text))
         await first.readSentence(session: world.session, services: world.services)
 
-        sortAndFilter.apply(first.draft.filterItems)
+        sortAndFilter.apply(first.draft.textFilters)
 
-        #expect(sortAndFilter.filterItems.map(\.label) == [
+        #expect(sortAndFilter.textFilters.map(\.label) == [
             "Habite Paris", "Clients VIP", "Plus de 10 000 € dépensés en 2026", "Sans opt-in email",
         ])
         #expect(sortAndFilter.text.isEmpty)
@@ -115,9 +115,9 @@ struct ClientFilterEditorTests {
         let second = ClientFilterEditor(draft: ClientFilterDraft(text: sortAndFilter.text))
         await second.readSentence(session: world.session, services: world.services)
 
-        sortAndFilter.apply(second.draft.filterItems)
+        sortAndFilter.apply(second.draft.textFilters)
 
-        #expect(sortAndFilter.filterItems.count == 4)
+        #expect(sortAndFilter.textFilters.count == 4)
         #expect(sortAndFilter.text.isEmpty)
     }
 
@@ -155,7 +155,7 @@ struct ClientFilterEditorTests {
         await editor.readSentence(session: online.session, services: online.services)
 
         #expect(editor.draft.failure == nil)
-        #expect(editor.draft.filterItems.count == 3)
+        #expect(editor.draft.textFilters.count == 3)
         #expect(!editor.draft.hasPendingText)
     }
 
