@@ -28,7 +28,7 @@ actor ClientService {
         after cursor: String? = nil,
         using client: APIClient
     ) async throws -> (clients: [ClientItem], nextCursor: String?) {
-        let page: CursorPage<ClientDTO.Response> = try await client.send(
+        let page: CursorPage<ClientItemDTO.Response> = try await client.send(
             .searchClients(query, options: options, after: cursor)
         )
         return (page.items.map(ClientItem.init(dto:)), page.hasMore ? page.nextCursor : nil)
@@ -46,7 +46,7 @@ actor ClientService {
         filters: [ClientFilterChoice] = [],
         using client: APIClient
     ) async throws -> Int {
-        let count: ClientDTO.Count = try await client.send(.countClients(query, filters: filters))
+        let count: ClientItemDTO.Count = try await client.send(.countClients(query, filters: filters))
         return count.total
     }
 
@@ -64,43 +64,37 @@ actor ClientService {
         return ClientTextFilters(dto: dto)
     }
 
-    /// Who one client is: the first part of their profile (`ClientProfile`),
-    /// bounded — their purchases and messages are `timeline(id:using:)`'s.
+    /// Who one client is and what is known of them: the first part of their
+    /// profile (`ClientProfile.details`) — their card, tastes, sizes, dates,
+    /// household, wishlist and waitlist —, bounded: their purchases and
+    /// messages are `timeline(id:using:)`'s.
     ///
     /// Straight from the server, like a search result: any client of the
     /// brand can be opened. So are the two other parts. A client the tenant
     /// does not have is thrown as `AppError.server(statusCode: 404)`, a
     /// network failure as `AppError.network`. See `Endpoint.clientDetails`.
-    func details(id: String, using client: APIClient) async throws -> ClientItem {
-        let dto: ClientDTO.Response = try await client.send(.clientDetails(id: id))
-        return ClientItem(dto: dto)
+    func details(id: String, using client: APIClient) async throws -> ClientProfile.Details {
+        let dto: ClientProfileDetailsDTO.Response = try await client.send(.clientDetails(id: id))
+        return ClientProfile.Details(dto: dto)
     }
 
-    /// Sends what `edited` changes from `original` (`ClientDTO.Request`)
+    /// Sends what `edited` changes from `original` (`ClientItemDTO.Request`)
     /// and returns the client as the server now has them. The signature goes
     /// with changed consents, which the server refuses without one
     /// (`AppError.server(statusCode: 422)`); not their client is a 403, a
-    /// network failure `AppError.network`, and a failure writes nothing. A
-    /// network failure first reads the client again: when the server holds
-    /// the edit all the same, its answer only was lost, and the save stands.
+    /// network failure `AppError.network`. An answer lost after the server
+    /// wrote fails like any network failure, and the associate saves again —
+    /// the signature then recorded twice: a rare case, left as it is (the
+    /// user's decision, 30/11).
     func update(
         _ edited: ClientItem,
         from original: ClientItem,
         signature: ClientSignature?,
         using client: APIClient
     ) async throws -> ClientItem {
-        let body = ClientDTO.Request(edited: edited, original: original, signature: signature)
-        do {
-            let dto: ClientDTO.Response = try await client.send(.updateClient(id: original.id, body: body))
-            return ClientItem(dto: dto)
-        } catch let error as AppError {
-            // A network failure may come after the server's write: read the client
-            // again rather than send again, which would record the signature twice.
-            guard case .network = error,
-                  let current = try? await details(id: edited.id, using: client),
-                  !edited.hasChanges(from: current) else { throw error }
-            return current
-        }
+        let body = ClientItemDTO.Request(edited: edited, original: original, signature: signature)
+        let dto: ClientItemDTO.Response = try await client.send(.updateClient(id: original.id, body: body))
+        return ClientItem(dto: dto)
     }
 
     /// One client's AI summary, as the server has it or computes it now — a
@@ -126,7 +120,7 @@ actor ClientService {
     /// memory (`ClientsView`). A network failure is thrown as
     /// `AppError.network`. See `Endpoint.recentClients`.
     func recentClients(using client: APIClient) async throws -> [ClientItem] {
-        let dto: ClientDTO.Recents = try await client.send(.recentClients)
+        let dto: ClientItemDTO.Recents = try await client.send(.recentClients)
         return dto.items.map(ClientItem.init(dto:))
     }
 

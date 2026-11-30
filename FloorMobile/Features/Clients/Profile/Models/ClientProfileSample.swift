@@ -74,9 +74,10 @@ enum ClientProfileSample {
     /// client has nothing on them, so "To complete" offers both.
     static let profile = ClientProfile(
         clientID: client.id,
-        details: .loaded(client),
-        wishlist: .loaded(ClientWishlist(items: [])),
-        waitlist: .loaded(ClientWaitlist(items: []))
+        details: .loaded(ClientProfile.Details(
+            client: client, preferences: [], sizes: [], dates: [], household: [],
+            wishlist: ClientWishlist(items: []), waitlist: ClientWaitlist(items: [])
+        ))
     )
 
     // MARK: - Preferences

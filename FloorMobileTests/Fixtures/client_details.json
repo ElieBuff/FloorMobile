@@ -1,9 +1,9 @@
 {
-    "id": "f895e9f1-5abd-4690-8334-d9049ff7617a",
-    "externalId": "seed-client-000328",
-    "salutation": "mister",
-    "firstName": "Vincent",
-    "lastName": "Adam",
+    "id": "b0b42b5d-655b-44c8-b339-0493cfcb6f4c",
+    "externalId": "seed-client-008412",
+    "salutation": "misses",
+    "firstName": "Jeanne",
+    "lastName": "full",
     "segment": "One Timer",
     "preferredLanguage": "fr",
     "storeCode": "seed-store-01",
@@ -21,21 +21,785 @@
         "lastName": "Buff",
         "preferredLanguage": null
     },
-    "primaryEmail": "vincent.adam32@example.test",
-    "primaryPhone": null,
-    "searchWords": [
-        "adam",
-        "adam32",
-        "vincent",
-        "vincentadam32"
-    ],
-    "searchPhones": [],
-    "mainAddress": null,
+    "primaryEmail": "jdasilva@example.test",
+    "primaryPhone": "+33612345678",
+    "statuses": [],
+    "mainAddress": {
+        "street": "12 avenue Montaigne, Bâtiment B, 3e étage",
+        "postalCode": "75008",
+        "city": "Paris",
+        "state": "Île-de-France",
+        "country": "FR"
+    },
     "optins": {
         "email": true,
-        "directMessage": false,
-        "call": false,
+        "directMessage": true,
+        "call": true,
         "wechat": false,
         "line": false
-    }
+    },
+    "preferences": [
+        {
+            "id": "01M8KNM16G31CQWRQZ9MHJSV05",
+            "axis": "other",
+            "value": null,
+            "polarity": "likes",
+            "text": "Loves jazz and Tuesday morning appointments",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16FWE2XVS1A6Y776VBN",
+            "axis": "color",
+            "value": "camel",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16FVJEEAZCH03YWGAY4",
+            "axis": "material",
+            "value": "polyester",
+            "polarity": "dislikes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16FSNK4E4TH2XPMXYWC",
+            "axis": "metal",
+            "value": "gold",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16FN2QF1618HAEM1YP1",
+            "axis": "style",
+            "value": "minimalist",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16FHTXTM5AFXWFTZS4Z",
+            "axis": "color",
+            "value": "fuchsia",
+            "polarity": "dislikes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16FF62EH4ACR0EBJWXX",
+            "axis": "material",
+            "value": "leather",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16FDXQVJN18PDE99E1G",
+            "axis": "scent",
+            "value": "jasmine",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16F55AR19HS3PBQ9YQW",
+            "axis": "brand",
+            "value": "hermes",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16F3NGRSM3KXCKS98BP",
+            "axis": "material",
+            "value": "cashmere",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16F35Y1EQ5XBB73TD39",
+            "axis": "metal",
+            "value": "silver",
+            "polarity": "dislikes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16F0HBKR07KTR18024X",
+            "axis": "category",
+            "value": "handbags",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16E0G1DN2NWMRTFZ4YF",
+            "axis": "color",
+            "value": "navy",
+            "polarity": "likes",
+            "text": null,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16GH74WM12J55GN1XP9",
+            "axis": "other",
+            "value": null,
+            "polarity": "dislikes",
+            "text": "Dislikes being called after 7 pm",
+            "origin": "ai"
+        },
+        {
+            "id": "01M8KNM16FTJZ4PPSTBAMJ4KAP",
+            "axis": "scent",
+            "value": "oud",
+            "polarity": "dislikes",
+            "text": null,
+            "origin": "ai"
+        },
+        {
+            "id": "01M8KNM16F4YR8XKRMG16SBKAJ",
+            "axis": "category",
+            "value": "silk scarves",
+            "polarity": "likes",
+            "text": null,
+            "origin": "ai"
+        }
+    ],
+    "sizes": [
+        {
+            "id": "01M8KNM16B5T82M4KCTJQN3WXN",
+            "kind": "shoe",
+            "system": "eu",
+            "value": "38",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16BNN9X66VAZA4M0M52",
+            "kind": "clothing",
+            "system": "fr",
+            "value": "38",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16BT0TGENGG5ESCT2ZT",
+            "kind": "top",
+            "system": "alpha",
+            "value": "M",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16BBE8VVPXC2EX7TJ8S",
+            "kind": "bottom",
+            "system": "fr",
+            "value": "38",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16CZAF1T67XCS5BGANG",
+            "kind": "dress",
+            "system": "fr",
+            "value": "38",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16C4MEY37M7B11JBFKW",
+            "kind": "outerwear",
+            "system": "it",
+            "value": "42",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16CCGV1A8SKVQWBB2ZP",
+            "kind": "ring",
+            "system": "eu",
+            "value": "52",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16CFFCRGR5QB2H3PJKH",
+            "kind": "bracelet",
+            "system": "cm",
+            "value": "17",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16CJFRPHHD81V8PGFME",
+            "kind": "belt",
+            "system": "cm",
+            "value": "80",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16CS2H6RKXGJFQPDCC7",
+            "kind": "glove",
+            "system": null,
+            "value": "7",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16CRBCXQN05NQTRAS5P",
+            "kind": "hat",
+            "system": "cm",
+            "value": "56",
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16CHM8Y1TNEJP3M1HX4",
+            "kind": "height",
+            "system": "cm",
+            "value": "168",
+            "origin": "ai"
+        }
+    ],
+    "dates": [
+        {
+            "id": "01M8KNM169DSP7YANXWDKNKSKC",
+            "kind": "birthday",
+            "label": null,
+            "date": "1985-03-14",
+            "precision": "full",
+            "recurring": true,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16A2DR94E6GTFNR8N3M",
+            "kind": "anniversary",
+            "label": null,
+            "date": "2012-06-21",
+            "precision": "day",
+            "recurring": true,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16AX8R990C8MMCW78R4",
+            "kind": "other",
+            "label": "Name day",
+            "date": "2000-07-26",
+            "precision": "day",
+            "recurring": true,
+            "origin": "manual"
+        },
+        {
+            "id": "01M8KNM16AJ88976QRCDWSFFF4",
+            "kind": "other",
+            "label": "Charity gala at the Opéra",
+            "date": "2026-12-12",
+            "precision": "full",
+            "recurring": false,
+            "origin": "ai"
+        },
+        {
+            "id": "01M8KNM16AA886YPFSENSNWSFS",
+            "kind": "other",
+            "label": "Trip to Japan",
+            "date": "2027-04-01",
+            "precision": "month_year",
+            "recurring": false,
+            "origin": "manual"
+        }
+    ],
+    "household": [
+        {
+            "id": "01M8KNM16H9A1FKQNWAP096KYQ",
+            "relation": "husband",
+            "firstName": "Jeffrey",
+            "linkedClient": {
+                "id": "af6b0a50-1d94-4031-82bb-6f80a3462c4c",
+                "externalId": "seed-client-013914",
+                "salutation": "mister",
+                "firstName": "Jeffrey",
+                "lastName": "Fuller",
+                "segment": "VIP",
+                "preferredLanguage": "en",
+                "storeCode": "seed-store-03",
+                "store": {
+                    "id": "5697a5f3-3f04-421b-b180-fce88ffa3515",
+                    "externalId": "seed-store-03",
+                    "storeCode": "seed-store-03",
+                    "name": "Floor New York"
+                },
+                "SAExternalId": "seed-sa-190",
+                "SA": {
+                    "id": "1b74891a-41bb-4e59-a825-e72018a29883",
+                    "externalId": "seed-sa-190",
+                    "firstName": "Angela",
+                    "lastName": "Hughes",
+                    "preferredLanguage": null
+                },
+                "primaryEmail": "jeffrey.fuller@example.test",
+                "primaryPhone": "+12125550181",
+                "statuses": [],
+                "mainAddress": null,
+                "optins": {
+                    "email": false,
+                    "directMessage": false,
+                    "call": false,
+                    "wechat": false,
+                    "line": false
+                }
+            },
+            "origin": "manual",
+            "version": 12,
+            "dates": [
+                {
+                    "id": "01M8KNM16NKMKAVYXFWKCGGHFZ",
+                    "kind": "birthday",
+                    "label": null,
+                    "date": "1982-11-02",
+                    "precision": "full",
+                    "recurring": true,
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16PNNQVVNEPKSAXX6K0",
+                    "kind": "other",
+                    "label": "Marathon in Berlin",
+                    "date": "2027-09-01",
+                    "precision": "month_year",
+                    "recurring": false,
+                    "origin": "ai"
+                }
+            ],
+            "sizes": [
+                {
+                    "id": "01M8KNM16TWC5QM9TTRW99SRD6",
+                    "kind": "shoe",
+                    "system": "eu",
+                    "value": "44",
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16TVABZF604GMHY0N16",
+                    "kind": "top",
+                    "system": "alpha",
+                    "value": "L",
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16TKZ8SMEER6QJY380H",
+                    "kind": "bottom",
+                    "system": "us",
+                    "value": "34",
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16TYZB5JWQ9MRTXKFAN",
+                    "kind": "belt",
+                    "system": "cm",
+                    "value": "95",
+                    "origin": "ai"
+                }
+            ],
+            "preferences": [
+                {
+                    "id": "01M8KNM16XMPZE2T8WTSTSJCTG",
+                    "axis": "color",
+                    "value": "burgundy",
+                    "polarity": "likes",
+                    "text": null,
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16XD8GNGMDGJ21GR4J4",
+                    "axis": "material",
+                    "value": "wool",
+                    "polarity": "likes",
+                    "text": null,
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16XCJB8NER3899663WG",
+                    "axis": "other",
+                    "value": null,
+                    "polarity": "likes",
+                    "text": "Collects single malt whisky",
+                    "origin": "ai"
+                }
+            ]
+        },
+        {
+            "id": "01M8KNM16KHRT8AA6D1H1BKAPG",
+            "relation": "daughter",
+            "firstName": "Rose",
+            "linkedClient": null,
+            "origin": "manual",
+            "version": 9,
+            "dates": [
+                {
+                    "id": "01M8KNM16PRN4V7BSVNKJAVFSB",
+                    "kind": "birthday",
+                    "label": null,
+                    "date": "2015-08-27",
+                    "precision": "full",
+                    "recurring": true,
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16PXQD8V92HRATPRC6Z",
+                    "kind": "other",
+                    "label": "Graduation from primary school",
+                    "date": "2026-06-30",
+                    "precision": "full",
+                    "recurring": false,
+                    "origin": "manual"
+                }
+            ],
+            "sizes": [
+                {
+                    "id": "01M8KNM16TEJ2ET5FQVB7KM6Q4",
+                    "kind": "shoe",
+                    "system": "eu",
+                    "value": "33",
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16TY7D8JN5V07Z9W15N",
+                    "kind": "clothing",
+                    "system": "fr",
+                    "value": "10 ans",
+                    "origin": "manual"
+                }
+            ],
+            "preferences": [
+                {
+                    "id": "01M8KNM16XXAV4NNS4CMVCW1EK",
+                    "axis": "color",
+                    "value": "blush",
+                    "polarity": "likes",
+                    "text": null,
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16XK0VCXQJF8R1F0089",
+                    "axis": "category",
+                    "value": "jewelry",
+                    "polarity": "likes",
+                    "text": null,
+                    "origin": "manual"
+                }
+            ]
+        },
+        {
+            "id": "01M8KNM16M2QDN2KAD4C5QY8WZ",
+            "relation": "son",
+            "firstName": "Louis",
+            "linkedClient": null,
+            "origin": "manual",
+            "version": 5,
+            "dates": [
+                {
+                    "id": "01M8KNM16PVNCM2KBA074A1J19",
+                    "kind": "birthday",
+                    "label": null,
+                    "date": "2018-02-03",
+                    "precision": "full",
+                    "recurring": true,
+                    "origin": "manual"
+                }
+            ],
+            "sizes": [
+                {
+                    "id": "01M8KNM16TZ1F95H72CKQVHZNW",
+                    "kind": "shoe",
+                    "system": "eu",
+                    "value": "28",
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16TEFXGD9BA7ACWB65A",
+                    "kind": "height",
+                    "system": "cm",
+                    "value": "120",
+                    "origin": "manual"
+                }
+            ],
+            "preferences": [
+                {
+                    "id": "01M8KNM16XNTSE4V1WVA50TX21",
+                    "axis": "other",
+                    "value": null,
+                    "polarity": "likes",
+                    "text": "Loves dinosaurs and football",
+                    "origin": "manual"
+                }
+            ]
+        },
+        {
+            "id": "01M8KNM16MSHJDZ2S55BC3EB3K",
+            "relation": "mother",
+            "firstName": "Hélène",
+            "linkedClient": null,
+            "origin": "manual",
+            "version": 9,
+            "dates": [
+                {
+                    "id": "01M8KNM16PQB8MDAMP963ZRHSH",
+                    "kind": "birthday",
+                    "label": null,
+                    "date": "2000-05-02",
+                    "precision": "day",
+                    "recurring": true,
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16P7TG3NPV7WFXQZSVW",
+                    "kind": "other",
+                    "label": "Retirement party",
+                    "date": "2026-10-01",
+                    "precision": "month_year",
+                    "recurring": false,
+                    "origin": "manual"
+                }
+            ],
+            "sizes": [
+                {
+                    "id": "01M8KNM16TE1BGH79NJTMRH5P5",
+                    "kind": "ring",
+                    "system": "eu",
+                    "value": "54",
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16TBKX9R5MA4TJ7M886",
+                    "kind": "glove",
+                    "system": null,
+                    "value": "6.5",
+                    "origin": "manual"
+                }
+            ],
+            "preferences": [
+                {
+                    "id": "01M8KNM16XQ71YDT424XNEM9TR",
+                    "axis": "material",
+                    "value": "pearl",
+                    "polarity": "likes",
+                    "text": null,
+                    "origin": "manual"
+                },
+                {
+                    "id": "01M8KNM16X35EBJJ0BDR8WHEHT",
+                    "axis": "color",
+                    "value": "lavender",
+                    "polarity": "likes",
+                    "text": null,
+                    "origin": "manual"
+                }
+            ]
+        },
+        {
+            "id": "01M8KNM16MA41RQE6W03A7Y32K",
+            "relation": "sister",
+            "firstName": null,
+            "linkedClient": null,
+            "origin": "ai",
+            "version": 4,
+            "dates": [
+                {
+                    "id": "01M8KNM16PSZ96AS5S4TXFJ54E",
+                    "kind": "birthday",
+                    "label": null,
+                    "date": "2000-09-01",
+                    "precision": "month",
+                    "recurring": true,
+                    "origin": "ai"
+                }
+            ],
+            "sizes": [],
+            "preferences": [
+                {
+                    "id": "01M8KNM16X795V41B0CRSXP38H",
+                    "axis": "scent",
+                    "value": "rose",
+                    "polarity": "likes",
+                    "text": null,
+                    "origin": "ai"
+                }
+            ]
+        },
+        {
+            "id": "01M8KNM16NCWFD652WCQVBKJ6N",
+            "relation": "friend",
+            "firstName": "Sophie",
+            "linkedClient": null,
+            "origin": "manual",
+            "version": 4,
+            "dates": [
+                {
+                    "id": "01M8KNM16P7Y8H1T6PF0754ZW8",
+                    "kind": "other",
+                    "label": "Wedding",
+                    "date": "2027-09-12",
+                    "precision": "full",
+                    "recurring": false,
+                    "origin": "manual"
+                }
+            ],
+            "sizes": [],
+            "preferences": [
+                {
+                    "id": "01M8KNM16XH32PJ6AV4QRMSM4J",
+                    "axis": "brand",
+                    "value": "chanel",
+                    "polarity": "likes",
+                    "text": null,
+                    "origin": "manual"
+                }
+            ]
+        }
+    ],
+    "wishlist": [
+        {
+            "id": "01M8BGZ5Q91Q5SJ3K5YK189217",
+            "product": {
+                "externalId": "9484203557112",
+                "name": "CIRÉ BELLE"
+            },
+            "variant": {
+                "externalId": "9484203557112::color::cherry-red",
+                "name": "cherry-red"
+            },
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/belle.jpg?v=1776975108",
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-11-24T16:05:00.000Z"
+        },
+        {
+            "id": "01M8BGZ5QB7JN9J0VNSET15XGD",
+            "product": {
+                "externalId": "9484207423736",
+                "name": "T-SHIRT COPA"
+            },
+            "variant": {
+                "externalId": "9484207423736::color::sky-blue",
+                "name": "sky-blue"
+            },
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/calvi.jpg?v=1776975291",
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-10-15T14:40:00.000Z"
+        },
+        {
+            "id": "01M8BGZ5QBCPWX26CSAHPVMNCE",
+            "product": {
+                "externalId": "9484204409080",
+                "name": "DOUDOUNE ALEXA"
+            },
+            "variant": null,
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/alexa.jpg?v=1776975149",
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-09-22T10:20:00.000Z"
+        },
+        {
+            "id": "01M8BGZ5QBFZJ907KPVQJ7DFY3",
+            "product": {
+                "externalId": "9484200313080",
+                "name": "Echarpe OLIVIA"
+            },
+            "variant": null,
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/WhatsAppImage2025-12-04a09.23.28_bc05c86f_c2e54c45-c887-42fe-8baf-011ddf51e3e3.jpg?v=1776974952",
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-08-30T11:10:00.000Z"
+        },
+        {
+            "id": "01M8BGZ5QBYQNJJGFESKEBY70A",
+            "product": {
+                "externalId": "seed-cat-robe-solene",
+                "name": "ROBE SOLÈNE"
+            },
+            "variant": {
+                "externalId": "seed-cat-robe-solene-green-S",
+                "name": "ROBE SOLÈNE — green — S"
+            },
+            "imageUrl": null,
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-06-12T17:30:00.000Z"
+        }
+    ],
+    "waitlist": [
+        {
+            "id": "01M8BGZ5QBPAM1JT27YSQG0G4N",
+            "product": {
+                "externalId": "9484200444152",
+                "name": "Pull PEACE"
+            },
+            "variant": {
+                "externalId": "9484200444152::color::old-pink",
+                "name": "old-pink"
+            },
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/PEACE.jpg?v=1776974959",
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-11-20T09:50:00.000Z"
+        },
+        {
+            "id": "01M8BGZ5QBZF5BTNQ4C2N2Q6X9",
+            "product": {
+                "externalId": "9484207685880",
+                "name": "VESTE ACACIA"
+            },
+            "variant": {
+                "externalId": "9484207685880::color::lagoon-blue",
+                "name": "lagoon-blue"
+            },
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/acacia.jpg?v=1776975319",
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-11-02T15:15:00.000Z"
+        },
+        {
+            "id": "01M8BGZ5QBA9ZEK76TP4NS46Z5",
+            "product": {
+                "externalId": "9465831817464",
+                "name": "The Complete Snowboard"
+            },
+            "variant": null,
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/Main_589fc064-24a2-4236-9eaf-13b2bd35d21d.jpg?v=1775231873",
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-10-05T12:00:00.000Z"
+        },
+        {
+            "id": "01M8BGZ5QBC55ZXAKQM2TKFG6C",
+            "product": {
+                "externalId": "9484200837368",
+                "name": "Ciré ALINÉA"
+            },
+            "variant": null,
+            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/alinea.jpg?v=1776974985",
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-07-18T10:45:00.000Z"
+        },
+        {
+            "id": "01M8BGZ5QC6M1KD72Z1HNDZK32",
+            "product": {
+                "externalId": "seed-cat-pull-armor",
+                "name": "PULL ARMOR"
+            },
+            "variant": {
+                "externalId": "seed-cat-pull-armor-navy-M",
+                "name": "PULL ARMOR — navy — M"
+            },
+            "imageUrl": null,
+            "source": "manual",
+            "availability": "waiting",
+            "inStockSince": null,
+            "createdAt": "2026-05-27T18:20:00.000Z"
+        }
+    ]
 }

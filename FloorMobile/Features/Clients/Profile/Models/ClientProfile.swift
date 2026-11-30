@@ -7,15 +7,14 @@ import Foundation
 
 /// A client's profile — the 360 view — as the profile page shows it: what
 /// three calls bring, each where it stands (`Loadable`) — the details
-/// (`client/{id}`: the card, and the wishlist and waitlist the server sends
-/// beside it), the AI summary (`client/{id}/summary`), the timeline
-/// (`client/{id}/timeline`, the Activity tab).
+/// (`client/{id}`: the card and six more parts, `Details`), the AI summary
+/// (`client/{id}/summary`), the timeline (`client/{id}/timeline`, the
+/// Activity tab).
 ///
 /// The calls end at their own pace — the AI summary can take 40 s, or fail —
 /// so none waits on another: the page keeps one `ClientProfile` and replaces
 /// what a call brings as it ends, and what reads the rest is left as it is.
-/// The two lists are set with the details, from the same answer. A plain
-/// value, never stored.
+/// A plain value, never stored.
 ///
 /// Read by the page for one thing today, on made-up data while it is rebuilt
 /// from the mockups, section by section (the user's decision, 22/11): what
@@ -25,28 +24,46 @@ import Foundation
 nonisolated struct ClientProfile: Sendable {
     /// The client whose profile it is.
     let clientID: String
-    /// Who they are: the card, complete, as `client/{id}` serves it.
-    var details: Loadable<ClientItem> = .loading
+    /// Who they are and what is known of them, as `client/{id}` serves it.
+    var details: Loadable<Details> = .loading
     /// Their AI summary.
     var summary: Loadable<ClientSummary> = .loading
     /// What is planned with them and what happened.
     var timeline: Loadable<ClientTimeline> = .loading
-    /// What they would like: from the details' answer.
-    var wishlist: Loadable<ClientWishlist> = .loading
-    /// What they wait for to come in: from the details' answer.
-    var waitlist: Loadable<ClientWaitlist> = .loading
+
+    /// What `client/{id}` answers: the client's card and, beside it, their
+    /// tastes, sizes, dates, household, wishlist and waitlist — the card and
+    /// six more parts, of one answer, so of one state, in one `Loadable`
+    /// (`details`). Its
+    /// fields are `var`s: a write that answers with one part (a taste added
+    /// answers with the tastes) will replace that part in the value loaded.
+    nonisolated struct Details: Sendable, Equatable {
+        /// The card, as every client route sends it.
+        var client: ClientItem
+        /// What the associates typed first, then what Tolby found.
+        var preferences: [PersonPreference]
+        /// One per kind, in the server's order of kinds.
+        var sizes: [PersonSize]
+        /// Their birthday and wedding anniversary first, then their other
+        /// dates by date.
+        var dates: [PersonDate]
+        /// By relation, then the first added.
+        var household: [HouseholdMember]
+        /// What they would like.
+        var wishlist: ClientWishlist
+        /// What they wait for to come in.
+        var waitlist: ClientWaitlist
+    }
 
     /// Why a part could not be loaded — the details', else the summary's,
     /// else the timeline's — or `nil` when none failed. One error for the
-    /// page's one notice: parts that fail together, offline, fail alike. The
-    /// lists come in the details' answer: its error stands for theirs.
+    /// page's one notice: parts that fail together, offline, fail alike.
     var firstError: (any Error)? {
         details.error ?? summary.error ?? timeline.error
     }
 
     /// Asks again for every part that failed — each back to `.loading`, which
     /// the page's loads wait on; a part on its way or loaded is left as it is.
-    /// The lists come again with the details.
     mutating func retryFailed() {
         if details.error != nil { details = .loading }
         if summary.error != nil { summary = .loading }
@@ -55,8 +72,9 @@ nonisolated struct ClientProfile: Sendable {
 
     /// What the profile can have, and "To complete" offers when it has not,
     /// in the mockup's order. The case is what a touch hands to the page,
-    /// which opens its quick entry. Their birthday and household join once
-    /// the server sends them (the user's decision, 25/11).
+    /// which opens its quick entry. Their birthday and household, which the
+    /// server now sends (`Details`), join in a plan of their own (the user's
+    /// decision, 25/11).
     nonisolated enum ToComplete: CaseIterable, Sendable {
         case waitlist
         case wishlist
@@ -68,8 +86,8 @@ nonisolated struct ClientProfile: Sendable {
         /// no line (the server's rule).
         func isMissing(in profile: ClientProfile) -> Bool {
             switch self {
-            case .waitlist: profile.waitlist.value?.items.isEmpty == true
-            case .wishlist: profile.wishlist.value?.items.isEmpty == true
+            case .waitlist: profile.details.value?.waitlist.items.isEmpty == true
+            case .wishlist: profile.details.value?.wishlist.items.isEmpty == true
             }
         }
     }

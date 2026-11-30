@@ -1,5 +1,5 @@
 //
-//  ClientDTORequestTests.swift
+//  ClientItemDTORequestTests.swift
 //  FloorMobileTests
 //
 
@@ -7,11 +7,11 @@ import Foundation
 import Testing
 @testable import FloorMobile
 
-/// What an edit sends to `PATCH client/{id}` (`ClientDTO.Request`): only
+/// What an edit sends to `PATCH client/{id}` (`ClientItemDTO.Request`): only
 /// what changed — a key left out is unchanged, a `null` is cleared —, the
 /// address whole, and the consents only with the client's signature.
 @Suite("Client edit request")
-struct ClientDTORequestTests {
+struct ClientItemDTORequestTests {
 
     /// One of the associate's own clients, as their card serves them.
     private static let original = ClientItem(
@@ -28,7 +28,7 @@ struct ClientDTORequestTests {
     /// The request as `APIClient` sends it — ISO 8601 dates, `Data` in
     /// base64 — read back as a dictionary, `NSNull` for a `null`.
     private static func encoded(_ edited: ClientItem, signature: ClientSignature? = nil) throws -> [String: Any] {
-        let request = ClientDTO.Request(edited: edited, original: original, signature: signature)
+        let request = ClientItemDTO.Request(edited: edited, original: original, signature: signature)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         let object = try JSONSerialization.jsonObject(with: try encoder.encode(request))

@@ -6,7 +6,7 @@
 import Foundation
 
 /// A client as the app knows them: their base data, as the server's card
-/// gives it (`ClientDTO.Response`) — a card a search found (`client/search`),
+/// gives it (`ClientItemDTO.Response`) — a card a search found (`client/search`),
 /// a recent client (`client/recent`), or a client's details (`client/{id}`).
 /// The one client value every list, the profile and its editor read.
 ///
@@ -22,7 +22,7 @@ import Foundation
 ///
 /// `Hashable` and `Codable` for the route that opens a profile, which carries
 /// the row the list showed (`ClientsRoute.profile`): navigation, never the
-/// network — the server's shapes stay in their DTO (`ClientDTO`, where the
+/// network — the server's shapes stay in their DTO (`ClientItemDTO`, where the
 /// card is read into this value).
 ///
 /// What an edit can change is a `var` — the names, the email, the phone, the
@@ -30,6 +30,9 @@ import Foundation
 /// works on a copy, and the type itself says what it may touch.
 nonisolated struct ClientItem: Identifiable, Sendable, Hashable, Codable {
     let id: String
+    /// The brand's own number for the client; `nil` from a BFF that does not
+    /// send it yet.
+    let externalId: String?
     var firstName: String?
     var lastName: String?
     let segment: String?
@@ -50,9 +53,15 @@ nonisolated struct ClientItem: Identifiable, Sendable, Hashable, Codable {
     let preferredLanguage: String?
     /// What they agreed to be reached by; `nil` when the server sent none.
     var optIns: OptIns?
+    /// Their statuses for the associate signed in, as the server writes them
+    /// — `new`, `recent`, `awaitingReply` today, an open set kept as
+    /// received: a status a later server adds passes as it is. Worked out by
+    /// the server (`recent` once the profile is opened), never edited.
+    let statuses: [String]
 
     init(
         id: String,
+        externalId: String? = nil,
         firstName: String? = nil,
         lastName: String? = nil,
         segment: String? = nil,
@@ -65,9 +74,11 @@ nonisolated struct ClientItem: Identifiable, Sendable, Hashable, Codable {
         salutation: String? = nil,
         address: Address? = nil,
         preferredLanguage: String? = nil,
-        optIns: OptIns? = nil
+        optIns: OptIns? = nil,
+        statuses: [String] = []
     ) {
         self.id = id
+        self.externalId = externalId
         self.firstName = firstName
         self.lastName = lastName
         self.segment = segment
@@ -81,6 +92,7 @@ nonisolated struct ClientItem: Identifiable, Sendable, Hashable, Codable {
         self.address = address
         self.preferredLanguage = preferredLanguage
         self.optIns = optIns
+        self.statuses = statuses
     }
 
     /// Whether the client is assigned to the associate of that external id —
@@ -152,7 +164,7 @@ nonisolated extension ClientItem {
     /// The client as an edit sends them: each editable field without its
     /// surrounding spaces, a blank one `nil`, an address left with no line
     /// `nil`. The one rule of what changed — the editor's "Save" and the
-    /// request (`ClientDTO.Request`) both compare on it, so a space
+    /// request (`ClientItemDTO.Request`) both compare on it, so a space
     /// typed after a name changes nothing.
     var normalized: ClientItem {
         var client = self
@@ -162,11 +174,6 @@ nonisolated extension ClientItem {
         client.primaryPhone = primaryPhone?.trimmedNonBlank
         client.address = address?.normalized
         return client
-    }
-
-    /// Whether the edit changes anything the server would be sent.
-    func hasChanges(from original: ClientItem) -> Bool {
-        normalized != original.normalized
     }
 
     /// Whether the edit can be sent, judging only what it sends: a name

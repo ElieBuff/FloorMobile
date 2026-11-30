@@ -325,6 +325,20 @@ struct ClientServiceTests {
         #expect(Endpoint.clientTimeline(id: "c1").timeout == nil)
     }
 
+    @Test("A client's details come whole: their card and its six parts")
+    func detailsDecode() async throws {
+        let api = Self.makeClient { request in
+            (Self.response(request), try Fixture.data("client_details"))
+        }
+
+        let details = try await ClientService().details(id: "b0b42b5d-655b-44c8-b339-0493cfcb6f4c", using: api)
+
+        #expect(details.client.displayName == "Jeanne full")
+        #expect(details.preferences.count == 16)
+        #expect(details.household.count == 6)
+        #expect(details.wishlist.items.count == 5)
+    }
+
     @Test(
         "A client the tenant does not have fails each part with the BFF's 404",
         arguments: ["details", "summary", "timeline"]
@@ -360,13 +374,12 @@ struct ClientServiceTests {
 
     // MARK: - Edit
 
-    /// The client `client_details.json` serves — the card `client/{id}`
-    /// sends, and what a PATCH answers with too. A real card of the dev
-    /// server, taken from a `GET client/recent` answer (17/11): the same
-    /// card (`clientCardResponseSchema`), without its `lastViewedAt`.
+    /// The card of `client_details.json` — a real `GET client/{id}` answer of
+    /// the dev server (30/11), read as a PATCH's answer is: the card alone,
+    /// the six parts beside it left out.
     private static func details() throws -> ClientItem {
         ClientItem(dto: try APIClient.makeDecoder().decode(
-            ClientDTO.Response.self, from: try Fixture.data("client_details")
+            ClientItemDTO.Response.self, from: try Fixture.data("client_details")
         ))
     }
 
@@ -374,7 +387,7 @@ struct ClientServiceTests {
     func updateEndpoint() {
         let endpoint = Endpoint.updateClient(
             id: "c1",
-            body: ClientDTO.Request(edited: ClientItem(id: "c1"), original: ClientItem(id: "c1"), signature: nil)
+            body: ClientItemDTO.Request(edited: ClientItem(id: "c1"), original: ClientItem(id: "c1"), signature: nil)
         )
 
         #expect(endpoint.path == "client/c1")
@@ -425,30 +438,15 @@ struct ClientServiceTests {
         }
     }
 
-    @Test("An edit whose answer is lost stands when the server holds it: read again, not sent again")
-    func lostAnswerUpdateStands() async throws {
-        let edited = try Self.details()
-        var original = edited
-        original.primaryPhone = "+351 900 000 000"
-        let api = Self.makeClient { request in
-            guard request.httpMethod == "GET" else { throw URLError(.timedOut) }
-            return (Self.response(request), try Fixture.data("client_details"))
-        }
-
-        let saved = try await ClientService()
-            .update(edited, from: original, signature: nil, using: api)
-
-        #expect(saved == edited)
-    }
-
-    @Test("An edit whose answer is lost fails when the server does not hold it")
-    func lostUpdateFails() async throws {
+    @Test("An edit whose answer is lost fails as a network failure, the client not read again")
+    func lostAnswerUpdateFails() async throws {
         let original = try Self.details()
         var edited = original
         edited.primaryPhone = "+351 912 345 678"
+        let methods = Mutex<[String]>([])
         let api = Self.makeClient { request in
-            guard request.httpMethod == "GET" else { throw URLError(.timedOut) }
-            return (Self.response(request), try Fixture.data("client_details"))
+            methods.withLock { $0.append(request.httpMethod ?? "") }
+            throw URLError(.timedOut)
         }
 
         let error = await #expect(throws: AppError.self) {
@@ -460,24 +458,7 @@ struct ClientServiceTests {
             Issue.record("Expected AppError.network, got \(String(describing: error))")
             return
         }
-    }
-
-    @Test("An edit whose answer is lost fails when the client cannot be read again either")
-    func unconfirmedUpdateFails() async throws {
-        let original = try Self.details()
-        var edited = original
-        edited.primaryPhone = "+351 912 345 678"
-        let api = Self.makeClient { _ in throw URLError(.timedOut) }
-
-        let error = await #expect(throws: AppError.self) {
-            try await ClientService()
-                .update(edited, from: original, signature: nil, using: api)
-        }
-
-        guard case .network? = error else {
-            Issue.record("Expected AppError.network, got \(String(describing: error))")
-            return
-        }
+        #expect(methods.withLock { $0 } == ["PATCH"])
     }
 
     // MARK: - Helpers

@@ -13,10 +13,26 @@ import Testing
 struct ClientProfileTests {
 
     /// A line of each list, for a list that is not empty.
-    private static let wish = ClientWishlist.Item(id: "w1", productName: "Gabardine Harrington Jacket")
-    private static let awaited = ClientWaitlist.Item(id: "a1", productName: "Kensington Heritage Trench Coat")
+    private static let wish = ClientWishlist.Item(
+        id: "w1", productExternalId: "p1", productName: "Gabardine Harrington Jacket",
+        variantExternalId: nil, variantName: nil, imageURL: nil, origin: "manual", availability: "waiting",
+        inStockSince: nil, addedAt: Date(timeIntervalSince1970: 0)
+    )
+    private static let awaited = ClientWaitlist.Item(
+        id: "a1", productExternalId: "p2", productName: "Kensington Heritage Trench Coat",
+        variantExternalId: nil, variantName: nil, imageURL: nil, origin: "manual", availability: "waiting",
+        inStockSince: nil, addedAt: Date(timeIntervalSince1970: 0)
+    )
 
-    @Test("A new profile has everything on its way: its three parts and its two lists")
+    /// The details of a client with nothing on file but the given lists.
+    private static func details(wishes: [ClientWishlist.Item], awaited: [ClientWaitlist.Item]) -> ClientProfile.Details {
+        ClientProfile.Details(
+            client: ClientItem(id: "c1"), preferences: [], sizes: [], dates: [], household: [],
+            wishlist: ClientWishlist(items: wishes), waitlist: ClientWaitlist(items: awaited)
+        )
+    }
+
+    @Test("A new profile has its three parts on their way")
     func startsLoading() {
         let profile = ClientProfile(clientID: "c1")
 
@@ -24,8 +40,6 @@ struct ClientProfileTests {
         #expect(profile.details.isLoading)
         #expect(profile.summary.isLoading)
         #expect(profile.timeline.isLoading)
-        #expect(profile.wishlist.isLoading)
-        #expect(profile.waitlist.isLoading)
     }
 
     @Test("A part that arrives, or fails, leaves the two others as they were")
@@ -90,21 +104,19 @@ struct ClientProfileTests {
 
     // MARK: - To complete
 
-    @Test("Lists on their way, or failed, offer nothing to complete: not received is not empty")
+    @Test("Details on their way, or failed, offer nothing to complete: not received is not empty")
     func unknownListsOfferNothing() {
         var profile = ClientProfile(clientID: "c1")
         #expect(profile.notCompleted.isEmpty)
 
-        profile.wishlist = .failed(AppError.network(underlying: nil))
-        profile.waitlist = .failed(AppError.network(underlying: nil))
+        profile.details = .failed(AppError.network(underlying: nil))
         #expect(profile.notCompleted.isEmpty)
     }
 
     @Test("Both lists arrived empty: the waitlist, then the wishlist, are offered")
     func emptyListsAreOffered() {
         var profile = ClientProfile(clientID: "c1")
-        profile.wishlist = .loaded(ClientWishlist(items: []))
-        profile.waitlist = .loaded(ClientWaitlist(items: []))
+        profile.details = .loaded(Self.details(wishes: [], awaited: []))
 
         #expect(profile.notCompleted == [.waitlist, .wishlist])
     }
@@ -117,8 +129,9 @@ struct ClientProfileTests {
     )
     func listWithALineIsComplete(hasWish: Bool, awaitsOne: Bool, expected: [ClientProfile.ToComplete]) {
         var profile = ClientProfile(clientID: "c1")
-        profile.wishlist = .loaded(ClientWishlist(items: hasWish ? [Self.wish] : []))
-        profile.waitlist = .loaded(ClientWaitlist(items: awaitsOne ? [Self.awaited] : []))
+        profile.details = .loaded(
+            Self.details(wishes: hasWish ? [Self.wish] : [], awaited: awaitsOne ? [Self.awaited] : [])
+        )
 
         #expect(profile.notCompleted == expected)
     }

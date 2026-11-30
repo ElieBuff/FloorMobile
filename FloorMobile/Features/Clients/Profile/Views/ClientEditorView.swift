@@ -11,9 +11,10 @@ import SwiftUI
 /// fields an associate may correct, and nothing else.
 ///
 /// It edits a copy of the card itself (`ClientItem`) rather than a draft: the
-/// card's editable fields are `var`s, and its rules say what changed and
-/// whether that can go (`hasChanges(from:)`, `isValid(from:)`). Only what
-/// changed is sent (`ClientService.update`).
+/// card's editable fields are `var`s. "Save" goes once something changed —
+/// the copy and the original compared as an edit sends them (`normalized`),
+/// so a space typed after a name changes nothing — and the edit is valid
+/// (`isValid(from:)`). Only what changed is sent (`ClientService.update`).
 ///
 /// Consents changed need the client's signature, taken by a sheet over the
 /// form when "Save" is tapped. The signature is worth only the consents it
@@ -55,7 +56,7 @@ struct ClientEditorView: View {
             .composerScreen(
                 title: String(localized: "Edit client"),
                 placement: .root,
-                canSave: client.isValid(from: original) && client.hasChanges(from: original),
+                canSave: client.isValid(from: original) && client.normalized != original.normalized,
                 isDirty: client != original,
                 isSaving: isSaving
             ) {

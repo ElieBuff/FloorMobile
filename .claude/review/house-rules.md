@@ -58,7 +58,7 @@ types (`@Observable`) are out of scope.
 `init(dto:)`, and views see only the model. One `<Model>DTO.swift` per local model, an `enum` namespace holding
 `Response` and, if the app writes, `Request` — two types, never one shared `Codable`. A model built from a
 shared DTO fragment has no DTO file: its `init(dto:)` lives in its own file (`StoreSnapshot.init(dto:)`). A
-server answer that is not stored is converted to a value all the same (`ClientItem`, read in `ClientDTO.swift`). A
+server answer that is not stored is converted to a value all the same (`ClientItem`, read in `ClientItemDTO.swift`). A
 service returns models or values, never a page of DTOs. The exception: a value the app carries without ever
 interpreting it — a filter's condition from a sentence (`client/text-filters`), kept as `JSONValue`
 (`Core/Networking/JSONValue.swift`) until the search, only compared whole with another (`ClientFilterDraft.apply`) —

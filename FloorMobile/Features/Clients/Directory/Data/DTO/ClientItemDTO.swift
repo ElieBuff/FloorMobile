@@ -1,21 +1,20 @@
 //
-//  ClientDTO.swift
+//  ClientItemDTO.swift
 //  FloorMobile
 //
 
 import Foundation
 
-/// DTO of a client: the one card the server sends for every client
-/// route — one client (`client/{id}`, and an edit's answer), the associate's
-/// own clients a search finds (`client/search?scope=mine`), and their recent
-/// clients (`client/recent`) — and the edit the app sends (`Request`,
-/// `PATCH client/{id}`).
+/// DTO of a `ClientItem`: the one card the server sends for every client
+/// route — the associate's own clients a search finds
+/// (`client/search?scope=mine`), their recent clients (`client/recent`), an
+/// edit's answer, and the card a client's profile carries with its other
+/// parts (`client/{id}`, `ClientProfileDetailsDTO`) — and the edit the app
+/// sends (`Request`, `PATCH client/{id}`).
 ///
 /// The app reads the card as a `ClientItem`, its one client value
 /// (`init(dto:)`, below), and writes an edit from two of them (`Request`).
-/// Named after the server's resource rather than after the value: every
-/// client route speaks this card.
-nonisolated enum ClientDTO {
+nonisolated enum ClientItemDTO {
     /// One client card — of a page, which decodes as a `CursorPage`, of the
     /// recent clients (`Recents`), or alone. The store and the associate come
     /// as the shared projections an agenda item embeds them with.
@@ -24,10 +23,12 @@ nonisolated enum ClientDTO {
     /// card the server has none for (`client_search_page.json`, a card read
     /// in tests, has no email or phone). The salutation, the language, the
     /// address and the consents are absent from a BFF that does not send them
-    /// yet. The card carries more — the client's external id, the words the
-    /// server searches by — which the app does not read.
+    /// yet, the external id and the statuses too. The card carries more — the
+    /// words the server searches by — which the app does not read.
     struct Response: Decodable, Sendable {
         var id: String
+        /// The brand's own number for the client.
+        var externalId: String?
         var firstName: String?
         var lastName: String?
         var segment: String?
@@ -45,16 +46,20 @@ nonisolated enum ClientDTO {
         var preferredLanguage: String?
         var mainAddress: Address?
         var optIns: OptIns?
+        /// The client's statuses for the associate signed in, as the server
+        /// writes them (`new`, `recent`, `awaitingReply` today), an open set.
+        var statuses: [String]?
 
         /// The server spells the associate `SA` and the consents `optins`;
         /// the app spells them out.
         enum CodingKeys: String, CodingKey {
-            case id, firstName, lastName, segment, storeCode, store
+            case id, externalId, firstName, lastName, segment, storeCode, store
             case salesAssociateExternalId = "SAExternalId"
             case salesAssociate = "SA"
             case primaryEmail, primaryPhone
             case salutation, preferredLanguage, mainAddress
             case optIns = "optins"
+            case statuses
         }
     }
 
@@ -218,9 +223,10 @@ nonisolated enum ClientDTO {
 nonisolated extension ClientItem {
     /// A card the server sent, the store and the associate flattened into
     /// display names.
-    init(dto: ClientDTO.Response) {
+    init(dto: ClientItemDTO.Response) {
         self.init(
             id: dto.id,
+            externalId: dto.externalId,
             firstName: dto.firstName,
             lastName: dto.lastName,
             segment: dto.segment,
@@ -235,13 +241,14 @@ nonisolated extension ClientItem {
             salutation: dto.salutation,
             address: dto.mainAddress.map(Address.init(dto:)),
             preferredLanguage: dto.preferredLanguage,
-            optIns: dto.optIns.map(OptIns.init(dto:))
+            optIns: dto.optIns.map(OptIns.init(dto:)),
+            statuses: dto.statuses ?? []
         )
     }
 }
 
 nonisolated extension ClientItem.Address {
-    init(dto: ClientDTO.Address) {
+    init(dto: ClientItemDTO.Address) {
         self.init(
             street: dto.street, postalCode: dto.postalCode, city: dto.city,
             state: dto.state, country: dto.country
@@ -250,7 +257,7 @@ nonisolated extension ClientItem.Address {
 }
 
 nonisolated extension ClientItem.OptIns {
-    init(dto: ClientDTO.OptIns) {
+    init(dto: ClientItemDTO.OptIns) {
         self.init(
             email: dto.email, directMessage: dto.directMessage, call: dto.call,
             wechat: dto.wechat, line: dto.line

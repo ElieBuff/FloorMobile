@@ -72,24 +72,25 @@ nonisolated extension Endpoint {
         )
     }
 
-    /// Who one client of the brand is (`ClientDTO.Response`, the card every
-    /// client route sends): their contacts
-    /// and consents, language, associate, store and main address — bounded,
-    /// their purchases and messages are `clientTimeline`'s. One of the three
-    /// parts of their profile (`ClientProfile`). Interactive: the associate
-    /// waits on it, so without a connection it fails at once and the page
-    /// offers to try again.
+    /// Who one client of the brand is and what is known of them
+    /// (`ClientProfileDetailsDTO`): their card — contacts and consents,
+    /// language, associate, store and main address — and beside it their
+    /// tastes, sizes, dates, household, wishlist and waitlist; bounded, their
+    /// purchases and messages are `clientTimeline`'s. One of the three parts
+    /// of their profile (`ClientProfile`). Interactive: the associate waits on
+    /// it, so without a connection it fails at once and the page offers to
+    /// try again.
     static func clientDetails(id: String) -> Endpoint {
         Endpoint(path: "client/\(id)", interactive: true)
     }
 
-    /// Edits one of the associate's own clients (`ClientDTO.Request`), and
-    /// answers with their card as it now stands — the shape of
-    /// `clientDetails`. Interactive: the associate waits on it, so without a
+    /// Edits one of the associate's own clients (`ClientItemDTO.Request`), and
+    /// answers with their card as it now stands (`ClientItemDTO.Response`).
+    /// Interactive: the associate waits on it, so without a
     /// connection it fails at once and the form offers to try again; 30 s
     /// rather than the interactive default, for a body that carries a
     /// signature and a server that writes several tables.
-    static func updateClient(id: String, body: ClientDTO.Request) -> Endpoint {
+    static func updateClient(id: String, body: ClientItemDTO.Request) -> Endpoint {
         Endpoint(path: "client/\(id)", method: .patch, body: body, interactive: true, timeout: 30)
     }
 
@@ -128,7 +129,7 @@ nonisolated extension Endpoint {
     }
 
     /// The associate's last viewed clients, each once, the latest view first
-    /// (`ClientDTO.Recents`) — as many as the server keeps, its call alone.
+    /// (`ClientItemDTO.Recents`) — as many as the server keeps, its call alone.
     /// Asked each time the client list comes on screen, for its search field
     /// to show them at once (`ClientsView.refreshRecents`).
     ///

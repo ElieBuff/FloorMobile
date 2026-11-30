@@ -17,8 +17,8 @@ struct ClientItemTests {
     private static let optIns = ClientItem.OptIns(email: true, directMessage: true, call: false, wechat: false, line: false)
 
     /// A search fixture page, decoded the way `APIClient` decodes it.
-    private static func page(_ fixture: String) throws -> CursorPage<ClientDTO.Response> {
-        try APIClient.makeDecoder().decode(CursorPage<ClientDTO.Response>.self, from: try Fixture.data(fixture))
+    private static func page(_ fixture: String) throws -> CursorPage<ClientItemDTO.Response> {
+        try APIClient.makeDecoder().decode(CursorPage<ClientItemDTO.Response>.self, from: try Fixture.data(fixture))
     }
 
     // MARK: - From a server card
@@ -90,10 +90,10 @@ struct ClientItemTests {
         var dto = try #require(try Self.page("client_my_clients_page").items.first)
         dto.salutation = "misses"
         dto.preferredLanguage = "fr"
-        dto.mainAddress = ClientDTO.Address(
+        dto.mainAddress = ClientItemDTO.Address(
             street: "12 Rue Royale", postalCode: "75008", city: "Paris", state: nil, country: "FR"
         )
-        dto.optIns = ClientDTO.OptIns(email: true, directMessage: false, call: true, wechat: false, line: true)
+        dto.optIns = ClientItemDTO.OptIns(email: true, directMessage: false, call: true, wechat: false, line: true)
 
         let item = ClientItem(dto: dto)
 
@@ -103,6 +103,23 @@ struct ClientItemTests {
             street: "12 Rue Royale", postalCode: "75008", city: "Paris", state: nil, country: "FR"
         ))
         #expect(item.optIns == ClientItem.OptIns(email: true, directMessage: false, call: true, wechat: false, line: true))
+    }
+
+    @Test("A card from a BFF that sends no statuses yet maps with its number and no status")
+    func cardWithoutStatusesMaps() throws {
+        let item = ClientItem(dto: try #require(try Self.page("client_my_clients_page").items.first))
+
+        #expect(item.externalId == "seed-client-375493")
+        #expect(item.statuses.isEmpty)
+    }
+
+    @Test("The statuses map as the server writes them, one this build has never seen included")
+    func statusesMapAsWritten() throws {
+        // Set on the decoded DTO: no fixture copied from the BFF carries a status yet.
+        var dto = try #require(try Self.page("client_my_clients_page").items.first)
+        dto.statuses = ["new", "awaitingReply", "vip-event"]
+
+        #expect(ClientItem(dto: dto).statuses == ["new", "awaitingReply", "vip-event"])
     }
 
     // MARK: - Whose client
@@ -153,8 +170,8 @@ struct ClientItemTests {
         var noAddress = original
         noAddress.address = ClientItem.Address(street: "  ", city: "")
 
-        #expect(!spaced.hasChanges(from: original))
-        #expect(cleared.hasChanges(from: original))
+        #expect(spaced.normalized == original.normalized)
+        #expect(cleared.normalized != original.normalized)
         #expect(cleared.normalized.primaryEmail == nil)
         #expect(noAddress.normalized.address == nil)
     }
