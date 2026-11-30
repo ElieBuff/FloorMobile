@@ -44,6 +44,27 @@ struct SetupServiceTests {
         #expect(eventStatuses.map(\.value) == ["PLANNED", "CONFIRMED", "COMPLETED", "CANCELLED"])
     }
 
+    @Test(
+        "A vocabulary of the client's profile is kept, each field in the server's order",
+        arguments: ["preference", "size", "date", "household"]
+    )
+    func synchronizePersistsProfileVocabularies(entity: String) async throws {
+        let container = try Self.inMemoryContainer()
+
+        try await SetupService(modelContainer: container).synchronize(using: Self.serving("setup"))
+
+        // Read from the fixture rather than written down, as `Fixture.enumsValueCount`
+        // is: a colour added to the palette is growth, not a bug.
+        let fields = try #require(try Fixture.enums()[entity])
+        #expect(!fields.isEmpty)
+        let context = ModelContext(container)
+        for (field, values) in fields {
+            let key = EnumValue.Key(entityName: entity, field: field)
+            let stored = try context.fetch(EnumValue.descriptor(for: key))
+            #expect(stored.map(\.value) == values, "\(entity).\(field)")
+        }
+    }
+
     @Test("A value the server no longer allows disappears locally")
     func synchronizeDropsRetiredValues() async throws {
         let client = Self.serving("setup")
@@ -73,8 +94,8 @@ struct SetupServiceTests {
 
         let context = ModelContext(container)
         #expect(try context.fetchCount(FetchDescriptor<EnumValue>()) == (try Fixture.enumsValueCount()))
-        #expect(try context.fetchCount(FetchDescriptor<ClientFilter>()) == 2)
-        #expect(try context.fetchCount(FetchDescriptor<ClientSort>()) == 6)
+        #expect(try context.fetchCount(FetchDescriptor<ClientFilter>()) == 4)
+        #expect(try context.fetchCount(FetchDescriptor<ClientSort>()) == 7)
         #expect(try context.fetchCount(FetchDescriptor<ClientSegment>()) == 4)
     }
 
@@ -135,10 +156,12 @@ struct SetupServiceTests {
         let filters = try ModelContext(container).fetch(
             FetchDescriptor<ClientFilter>(sortBy: [SortDescriptor(\.rank)])
         )
-        #expect(filters.map(\.titleKey) == ["client.filter.created", "client.filter.lastPurchase"])
-        #expect(filters.map(\.rank) == [0, 1])
-        let created = try #require(filters.first)
-        #expect(created.id == "01M5CJ75QEKQR98JVNHCZ675TN")
+        #expect(filters.map(\.titleKey) == [
+            "client.filter.status", "client.filter.tier", "client.filter.created", "client.filter.lastPurchase",
+        ])
+        #expect(filters.map(\.rank) == [0, 1, 2, 3])
+        let created = try #require(filters.first { $0.rank == 2 })
+        #expect(created.id == "01M7MT3J76YM32JA612734Y3BG")
         #expect(created.selectionRaw == "SINGLE")
         #expect(created.values.map(\.labelKey) == [
             "client.filter.value.last3Months", "client.filter.value.last6Months",
@@ -146,7 +169,7 @@ struct SetupServiceTests {
         ])
         // The value that takes a date, read back from the store.
         let since = try #require(created.values.last)
-        #expect(since.ref == "01M5CJ75QJBRSDT2XAJCX5YYC9")
+        #expect(since.ref == "01M7MT3J79Q6FGCC4WKWWG5MAR")
         #expect(since.parameters == [ClientFilterValue.Parameter(name: "since", typeRaw: "date")])
     }
 
@@ -206,7 +229,7 @@ struct SetupServiceTests {
             id: "01KTRSFERMNXK5FGSQW11M1478", firstName: "Elie", lastName: "Buff", preferredLanguage: nil
         ))
         #expect(signedIn.store == StoreSnapshot(
-            id: "09270e8c-d9ff-4c29-ba93-330212bda2ef", name: "Shop location", storeCode: "90917634296"
+            id: "c0fc8c70-6407-43b8-9652-a3794013340d", name: "Floor Paris", storeCode: "seed-store-01"
         ))
     }
 
@@ -233,8 +256,10 @@ struct SetupServiceTests {
             .synchronize(using: Self.serving("setup"))
 
         let sorts = try ModelContext(container).fetch(FetchDescriptor<ClientSort>(sortBy: [SortDescriptor(\.rank)]))
-        #expect(sorts.map(\.value) == ["name", "lastPurchase", "spent12M", "spentLifetime", "createdDate", "contactedByMe"])
-        #expect(sorts.map(\.rank) == Array(0..<6))
+        #expect(sorts.map(\.value) == [
+            "name", "lastPurchase", "spent12M", "spentLifetime", "createdDate", "segment", "contactedByMe",
+        ])
+        #expect(sorts.map(\.rank) == Array(0..<7))
         #expect(sorts.filter(\.isDefault).map(\.value) == ["name"])
         #expect(sorts.first?.directionRaw == "asc")
         #expect(sorts.first?.labelKey == "client.sort.name")
@@ -282,11 +307,11 @@ struct SetupServiceTests {
         let segments = try ModelContext(container).fetch(
             FetchDescriptor<ClientSegment>(sortBy: [SortDescriptor(\.rank)])
         )
-        #expect(segments.map(\.code) == ["One Timer", "Connoisseur", "VIP", "VIC"])
+        #expect(segments.map(\.code) == ["VIP", "VIC", "Connoisseur", "One Timer"])
         #expect(segments.map(\.rank) == Array(0..<4))
-        let vic = try #require(segments.last)
-        #expect(vic.backgroundColorHex == "#14545F")
-        #expect(vic.textColorHex == "#ffffff")
+        let oneTimer = try #require(segments.last)
+        #expect(oneTimer.backgroundColorHex == "#1454601A")
+        #expect(oneTimer.textColorHex == "#1D5560")
     }
 
     @Test("A segment the server no longer lists disappears, a new colour lands")

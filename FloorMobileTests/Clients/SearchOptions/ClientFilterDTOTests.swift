@@ -18,8 +18,12 @@ struct ClientFilterDTOTests {
     func setupDecodes() throws {
         let filters = try Self.setup().clientConfiguration.filters
 
-        #expect(filters.map(\.id) == ["01M5CJ75QEKQR98JVNHCZ675TN", "01M5CJ75QP16918M3WRY9FYBEB"])
-        #expect(filters.allSatisfy { $0.values.count == 4 && $0.selection == "SINGLE" })
+        #expect(filters.map(\.id) == [
+            "01M86KPNQV6922KVRJT6N9213Z", "01M7MT3J54JNQTQ2Y8GWMHHBQC",
+            "01M7MT3J76YM32JA612734Y3BG", "01M7MT3J6Z906FGNA7E3GQEQSG",
+        ])
+        #expect(filters.map(\.selection) == ["MULTIPLE", "MULTIPLE", "SINGLE", "SINGLE"])
+        #expect(filters.map(\.values.count) == [3, 4, 4, 4])
     }
 
     @Test("A filter maps with its rank, and a value with its date parameter")
@@ -28,7 +32,7 @@ struct ClientFilterDTOTests {
 
         let filter = ClientFilter(dto: dto, rank: 1)
 
-        #expect(filter.id == "01M5CJ75QP16918M3WRY9FYBEB")
+        #expect(filter.id == "01M7MT3J6Z906FGNA7E3GQEQSG")
         #expect(filter.titleKey == "client.filter.lastPurchase")
         #expect(filter.rank == 1)
         let since = try #require(filter.values.last)
@@ -48,27 +52,19 @@ struct ClientFilterDTOTests {
 
     @Test("A filter generated from a list carries the field its values come from")
     func generatedFilterMapsItsValueField() throws {
-        // The Tier as `GET setup` served it on 18/11, with the `valueField` the server
-        // is to add: to replace with a real response once it is served.
-        let json = Data(#"""
-        {
-            "id": "01M7MT3J54JNQTQ2Y8GWMHHBQC", "titleKey": "client.filter.tier", "selection": "MULTIPLE",
-            "valueField": "client.segment",
-            "values": [{"ref": "01M7MT3J54JNQTQ2Y8GWMHHBQC:VIP", "parameters": [], "label": "VIP"}]
-        }
-        """#.utf8)
+        let dto = try #require(try Self.setup().clientConfiguration.filters.first { $0.titleKey == "client.filter.tier" })
 
-        let filter = ClientFilter(dto: try JSONDecoder().decode(ClientFilterDTO.Response.self, from: json), rank: 0)
+        let filter = ClientFilter(dto: dto, rank: 1)
 
         #expect(filter.valueFieldRaw == "client.segment")
         #expect(filter.valueField == .segment)
-        #expect(filter.values.map(\.label) == ["VIP"])
+        #expect(filter.values.map(\.label) == ["VIP", "VIC", "Connoisseur", "One Timer"])
     }
 
-    @Test("A filter written by hand has no value field")
+    @Test("Only the filter generated from a list has a value field: one written by hand has none")
     func handWrittenFilterHasNoValueField() throws {
         let filters = try Self.setup().clientConfiguration.filters
 
-        #expect(filters.allSatisfy { ClientFilter(dto: $0, rank: 0).valueFieldRaw == nil })
+        #expect(filters.map { ClientFilter(dto: $0, rank: 0).valueFieldRaw } == [nil, "client.segment", nil, nil])
     }
 }

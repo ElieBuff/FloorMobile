@@ -251,6 +251,18 @@
         }
       }
     },
+    "client.filter.status" : {
+      "comment" : "A \"My Clients\" filter, its key from GET setup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        }
+      }
+    },
     "client.filter.tier" : {
       "comment" : "A \"My Clients\" filter, its key from GET setup.",
       "extractionState" : "manual",
@@ -259,6 +271,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tier"
+          }
+        }
+      }
+    },
+    "client.filter.value.awaitingReply" : {
+      "comment" : "A value of a \"My Clients\" filter, its key from GET setup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Awaiting reply"
           }
         }
       }
@@ -295,6 +319,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last 12 months"
+          }
+        }
+      }
+    },
+    "client.filter.value.new" : {
+      "comment" : "A value of a \"My Clients\" filter, its key from GET setup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        }
+      }
+    },
+    "client.filter.value.recent" : {
+      "comment" : "A value of a \"My Clients\" filter, its key from GET setup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
           }
         }
       }

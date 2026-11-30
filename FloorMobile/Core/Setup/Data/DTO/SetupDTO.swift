@@ -41,7 +41,11 @@ nonisolated enum SetupDTO {
     }
 
     /// The Clients feature's configuration: the filters, sorts and segments
-    /// the brand sets up for its lists.
+    /// the brand sets up for its lists. The block also carries `statuses`, the
+    /// statuses the brand shows (`new`, `recent`, `awaitingReply`) with their
+    /// badge's colours, as `segments` has — empty while the brand has set
+    /// none (the dev tenant so far): not read until a screen shows a
+    /// client's status.
     struct ClientConfiguration: Decodable, Sendable {
         /// The tenant's "My Clients" filters, in the order the screen shows
         /// them.

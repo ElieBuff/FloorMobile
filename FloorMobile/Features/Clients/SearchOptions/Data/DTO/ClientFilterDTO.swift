@@ -8,6 +8,11 @@ import Foundation
 /// DTO of a `ClientFilter`: one entry of the
 /// `clientConfiguration.filters` block of `GET setup` (`SetupDTO`).
 /// Read-only: there is no `Request`.
+///
+/// The server also sends a filter's `key` (`"clientStatus"`,
+/// `"clientSegment"`…) and a value's `code` (`"new"`, `"VIP"`, `"since"`…),
+/// which the app does not read: a filter is known by its `id`, a value by its
+/// `ref`.
 nonisolated enum ClientFilterDTO {
     struct Response: Decodable, Sendable {
         var id: String

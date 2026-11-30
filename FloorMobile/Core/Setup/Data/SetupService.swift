@@ -19,10 +19,11 @@ actor SetupService {
     /// one, every time (`ModelContext.replace`).
     ///
     /// This sync holds the first frame back: `RootView` keeps the loading
-    /// screen up until it returns. Rewriting the whole configuration costs a
-    /// few milliseconds (3 ms for its 35 rows, measured 15/11), next to the
-    /// request itself. A failed request leaves the previous configuration
-    /// untouched: nothing is replaced before the whole of it is in hand.
+    /// screen up until it returns. Rewriting the whole configuration, a
+    /// hundred-odd rows, costs a few milliseconds (100 rows took 7.2 ms,
+    /// `ModelContext.replace`, measured 15/11), next to the request itself.
+    /// A failed request leaves the previous configuration untouched: nothing
+    /// is replaced before the whole of it is in hand.
     ///
     /// Returns the associate signed in — their language included — and their
     /// store, for the session to carry; `nil` when the server sent no

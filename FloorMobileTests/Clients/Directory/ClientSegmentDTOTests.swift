@@ -20,9 +20,9 @@ struct ClientSegmentDTOTests {
     func setupDecodes() throws {
         let segments = try Self.segments()
 
-        #expect(segments.map(\.code) == ["One Timer", "Connoisseur", "VIP", "VIC"])
-        #expect(segments.last?.style.backgroundColor == "#14545F")
-        #expect(segments.last?.style.textColor == "#ffffff")
+        #expect(segments.map(\.code) == ["VIP", "VIC", "Connoisseur", "One Timer"])
+        #expect(segments.last?.style.backgroundColor == "#1454601A")
+        #expect(segments.last?.style.textColor == "#1D5560")
     }
 
     @Test("A segment the console has not coloured comes as an empty style")

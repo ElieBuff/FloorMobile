@@ -18,8 +18,10 @@ struct ClientSortDTOTests {
     func setupDecodes() throws {
         let sorts = try Self.sorts()
 
-        #expect(sorts.map(\.value) == ["name", "lastPurchase", "spent12M", "spentLifetime", "createdDate", "contactedByMe"])
-        #expect(sorts.map(\.position) == Array(0..<6))
+        #expect(sorts.map(\.value) == [
+            "name", "lastPurchase", "spent12M", "spentLifetime", "createdDate", "segment", "contactedByMe",
+        ])
+        #expect(sorts.map(\.position) == Array(0..<7))
         #expect(sorts.filter(\.isDefault).map(\.value) == ["name"])
     }
 

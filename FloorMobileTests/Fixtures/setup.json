@@ -2,27 +2,91 @@
     "clientConfiguration": {
         "filters": [
             {
-                "id": "01M5CJ75QEKQR98JVNHCZ675TN",
+                "id": "01M86KPNQV6922KVRJT6N9213Z",
+                "key": "clientStatus",
+                "titleKey": "client.filter.status",
+                "selection": "MULTIPLE",
+                "values": [
+                    {
+                        "ref": "01M86KPNQWKZQ6F9EK690Z60F9",
+                        "code": "new",
+                        "parameters": [],
+                        "labelKey": "client.filter.value.new"
+                    },
+                    {
+                        "ref": "01M86KPNQWWSBR787RCVQEJFNK",
+                        "code": "recent",
+                        "parameters": [],
+                        "labelKey": "client.filter.value.recent"
+                    },
+                    {
+                        "ref": "01M88SPRBQDJQCERGP3RFMRAWT",
+                        "code": "awaitingReply",
+                        "parameters": [],
+                        "labelKey": "client.filter.value.awaitingReply"
+                    }
+                ]
+            },
+            {
+                "id": "01M7MT3J54JNQTQ2Y8GWMHHBQC",
+                "key": "clientSegment",
+                "titleKey": "client.filter.tier",
+                "selection": "MULTIPLE",
+                "valueField": "client.segment",
+                "values": [
+                    {
+                        "ref": "01M7MT3J54JNQTQ2Y8GWMHHBQC:VIP",
+                        "code": "VIP",
+                        "parameters": [],
+                        "label": "VIP"
+                    },
+                    {
+                        "ref": "01M7MT3J54JNQTQ2Y8GWMHHBQC:VIC",
+                        "code": "VIC",
+                        "parameters": [],
+                        "label": "VIC"
+                    },
+                    {
+                        "ref": "01M7MT3J54JNQTQ2Y8GWMHHBQC:Connoisseur",
+                        "code": "Connoisseur",
+                        "parameters": [],
+                        "label": "Connoisseur"
+                    },
+                    {
+                        "ref": "01M7MT3J54JNQTQ2Y8GWMHHBQC:One Timer",
+                        "code": "One Timer",
+                        "parameters": [],
+                        "label": "One Timer"
+                    }
+                ]
+            },
+            {
+                "id": "01M7MT3J76YM32JA612734Y3BG",
+                "key": "clientCreated",
                 "titleKey": "client.filter.created",
                 "selection": "SINGLE",
                 "values": [
                     {
-                        "ref": "01M5CJ75QJ37N2C7NS20G9KF9X",
+                        "ref": "01M7MT3J797X7Y62G1ZYS650A8",
+                        "code": "last3Months",
                         "parameters": [],
                         "labelKey": "client.filter.value.last3Months"
                     },
                     {
-                        "ref": "01M5CJ75QJBVVAWYBEECJXMYS5",
+                        "ref": "01M7MT3J79CQ86SV8WKSWJ1H7B",
+                        "code": "last6Months",
                         "parameters": [],
                         "labelKey": "client.filter.value.last6Months"
                     },
                     {
-                        "ref": "01M5CJ75QJRMCC91987WFVK56K",
+                        "ref": "01M7MT3J799Z73CSZ4PM8ZRKXV",
+                        "code": "last12Months",
                         "parameters": [],
                         "labelKey": "client.filter.value.last12Months"
                     },
                     {
-                        "ref": "01M5CJ75QJBRSDT2XAJCX5YYC9",
+                        "ref": "01M7MT3J79Q6FGCC4WKWWG5MAR",
+                        "code": "since",
                         "parameters": [
                             {
                                 "name": "since",
@@ -34,27 +98,32 @@
                 ]
             },
             {
-                "id": "01M5CJ75QP16918M3WRY9FYBEB",
+                "id": "01M7MT3J6Z906FGNA7E3GQEQSG",
+                "key": "clientLastPurchase",
                 "titleKey": "client.filter.lastPurchase",
                 "selection": "SINGLE",
                 "values": [
                     {
-                        "ref": "01M5CJ75QQEEN39STTSVHB8DFF",
+                        "ref": "01M7MT3J72X2EZMTV644FJASDW",
+                        "code": "last3Months",
                         "parameters": [],
                         "labelKey": "client.filter.value.last3Months"
                     },
                     {
-                        "ref": "01M5CJ75QQHGX7E9K7H8ZNSCKG",
+                        "ref": "01M7MT3J73TRWTY6HN46PZXC53",
+                        "code": "last6Months",
                         "parameters": [],
                         "labelKey": "client.filter.value.last6Months"
                     },
                     {
-                        "ref": "01M5CJ75QQ3562XJT4MG4YB6J6",
+                        "ref": "01M7MT3J73RXMSW59PRNHR8ZKG",
+                        "code": "last12Months",
                         "parameters": [],
                         "labelKey": "client.filter.value.last12Months"
                     },
                     {
-                        "ref": "01M5CJ75QQDF7HTYH8TVRY496X",
+                        "ref": "01M7MT3J73557PHVX1QD98QT6T",
+                        "code": "since",
                         "parameters": [
                             {
                                 "name": "since",
@@ -103,43 +172,51 @@
                 "position": 4
             },
             {
+                "value": "segment",
+                "labelKey": "client.sort.segment",
+                "direction": "asc",
+                "isDefault": false,
+                "position": 5
+            },
+            {
                 "value": "contactedByMe",
                 "labelKey": "client.sort.contactedByMe",
                 "direction": "desc",
                 "isDefault": false,
-                "position": 5
+                "position": 6
             }
         ],
         "segments": [
             {
-                "code": "One Timer",
-                "style": {
-                    "textColor": "#1D5560",
-                    "backgroundColor": "#1454601A"
-                }
-            },
-            {
-                "code": "Connoisseur",
-                "style": {
-                    "textColor": "#2A5A63",
-                    "backgroundColor": "#1454600D"
-                }
-            },
-            {
                 "code": "VIP",
                 "style": {
-                    "textColor": "#ffffff",
-                    "backgroundColor": "#1454603D"
+                    "backgroundColor": "#1454603D",
+                    "textColor": "#ffffff"
                 }
             },
             {
                 "code": "VIC",
                 "style": {
-                    "textColor": "#ffffff",
-                    "backgroundColor": "#14545F"
+                    "backgroundColor": "#14545F",
+                    "textColor": "#ffffff"
+                }
+            },
+            {
+                "code": "Connoisseur",
+                "style": {
+                    "backgroundColor": "#1454600D",
+                    "textColor": "#2A5A63"
+                }
+            },
+            {
+                "code": "One Timer",
+                "style": {
+                    "backgroundColor": "#1454601A",
+                    "textColor": "#1D5560"
                 }
             }
-        ]
+        ],
+        "statuses": []
     },
     "enums": {
         "task": {
@@ -176,6 +253,119 @@
                 "COMPLETED",
                 "CANCELLED"
             ]
+        },
+        "preference": {
+            "axis": [
+                "color",
+                "material",
+                "metal",
+                "category",
+                "brand",
+                "scent",
+                "style",
+                "other"
+            ],
+            "polarity": [
+                "likes",
+                "dislikes"
+            ],
+            "color": [
+                "black",
+                "white",
+                "gray",
+                "beige",
+                "brown",
+                "red",
+                "pink",
+                "orange",
+                "yellow",
+                "green",
+                "blue",
+                "purple",
+                "gold",
+                "silver",
+                "multicolor",
+                "navy",
+                "sky blue",
+                "royal blue",
+                "turquoise",
+                "charcoal",
+                "light gray",
+                "ivory",
+                "cream",
+                "off-white",
+                "taupe",
+                "camel",
+                "cognac",
+                "chocolate",
+                "khaki",
+                "burgundy",
+                "coral",
+                "blush",
+                "fuchsia",
+                "emerald",
+                "olive",
+                "sage",
+                "mint",
+                "lavender",
+                "plum",
+                "champagne",
+                "rose gold"
+            ]
+        },
+        "size": {
+            "kind": [
+                "shoe",
+                "clothing",
+                "top",
+                "bottom",
+                "dress",
+                "outerwear",
+                "ring",
+                "bracelet",
+                "belt",
+                "glove",
+                "hat",
+                "height"
+            ],
+            "system": [
+                "eu",
+                "uk",
+                "us",
+                "it",
+                "fr",
+                "jp",
+                "alpha",
+                "cm"
+            ]
+        },
+        "date": {
+            "kind": [
+                "birthday",
+                "anniversary",
+                "other"
+            ],
+            "precision": [
+                "full",
+                "day",
+                "month",
+                "month_year"
+            ]
+        },
+        "household": {
+            "relation": [
+                "wife",
+                "husband",
+                "partner",
+                "daughter",
+                "son",
+                "mother",
+                "father",
+                "sister",
+                "brother",
+                "friend",
+                "other"
+            ]
         }
     },
     "salesAssociate": {
@@ -185,10 +375,10 @@
         "lastName": "Buff",
         "preferredLanguage": null,
         "primaryStore": {
-            "id": "09270e8c-d9ff-4c29-ba93-330212bda2ef",
-            "externalId": "90917634296",
-            "storeCode": "90917634296",
-            "name": "Shop location"
+            "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+            "externalId": "seed-store-01",
+            "storeCode": "seed-store-01",
+            "name": "Floor Paris"
         }
     }
 }

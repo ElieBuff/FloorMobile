@@ -29,12 +29,12 @@ struct SyncManagerTests {
         #expect(manager.state == .finished)
         // The real setup's associate and store, handed on to the session.
         #expect(kept?.associate?.firstName == "Elie")
-        #expect(kept?.store?.storeCode == "90917634296")
+        #expect(kept?.store?.storeCode == "seed-store-01")
         let options = try ModelContext(container).fetch(FetchDescriptor<EnumValue>())
         let valueCount = try Fixture.enumsValueCount()
         #expect(options.count == valueCount)
-        #expect(try ModelContext(container).fetchCount(FetchDescriptor<ClientFilter>()) == 2)
-        #expect(try ModelContext(container).fetchCount(FetchDescriptor<ClientSort>()) == 6)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<ClientFilter>()) == 4)
+        #expect(try ModelContext(container).fetchCount(FetchDescriptor<ClientSort>()) == 7)
     }
 
     @Test("A failure with nothing in store stops on the loading screen, and hands nothing on to the session")
