@@ -11,7 +11,7 @@ import Foundation
 ///
 /// Its kind, system and origin are kept as the server writes them, in text:
 /// a value a later server adds passes as it is. The kinds and systems an
-/// associate can pick come from `GET setup` (`EnumValue`, `size.kind` and
+/// associate can pick come from `GET setup` (`FieldValue`, `size.kind` and
 /// `size.system`).
 nonisolated struct PersonSize: Identifiable, Sendable, Equatable {
     /// What removing the size takes.
@@ -28,4 +28,23 @@ nonisolated struct PersonSize: Identifiable, Sendable, Equatable {
     /// Who wrote it: `manual`, an associate by hand, or `ai`, Tolby from the
     /// client's notes and messages.
     let origin: String
+}
+
+nonisolated extension PersonSize {
+
+    // MARK: - Display
+
+    /// The size on its tag: its kind from the catalogue (`size.kind.<kind>`),
+    /// the value, then the system in capitals — "Shoe 38 EU" —, centimetres
+    /// as written — "Belt 80 cm" —, no system for letters or when none was
+    /// said — "Top M", "Glove 7".
+    var displayText: String {
+        let kind = String(localized: LocalizedStringResource(stringLiteral: "size.kind.\(kind)"))
+        let unit: String? = switch system {
+        case nil, "alpha": nil
+        case "cm": "cm"
+        case let system?: system.uppercased()
+        }
+        return [kind, value, unit].compactMap { $0 }.joined(separator: " ")
+    }
 }

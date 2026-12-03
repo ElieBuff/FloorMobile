@@ -7,9 +7,9 @@ import Foundation
 import Testing
 @testable import FloorMobile
 
-/// `client/{id}` as the dev BFF served it on 30/11 for a seeded client
+/// `client/{id}` as the dev BFF served it on 02/12 for a seeded client
 /// (`client_details.json`): the card, then the client's tastes, sizes, dates,
-/// household, wishlist and waitlist.
+/// household, wishlist, waitlist, latest transactions and latest notes.
 @Suite("Client profile details DTO")
 struct ClientProfileDetailsDTOTests {
 
@@ -31,7 +31,7 @@ struct ClientProfileDetailsDTOTests {
 
         #expect(client.id == "b0b42b5d-655b-44c8-b339-0493cfcb6f4c")
         #expect(client.externalId == "seed-client-008412")
-        #expect(client.statuses.isEmpty)
+        #expect(client.statuses == ["recent", "awaitingReply"])
         #expect(client.displayName == "Jeanne full")
         #expect(client.storeName == "Floor Paris")
         #expect(client.salesAssociateName == "Elie Buff")
@@ -131,7 +131,7 @@ struct ClientProfileDetailsDTOTests {
 
     // MARK: - Lists
 
-    @Test("Both lists keep the server's order, each line its product, variant, image and dates")
+    @Test("Both lists keep the server's order, each line its product, variant, traits, image and dates")
     func listsMap() throws {
         let details = ClientProfile.Details(dto: try Self.dto())
 
@@ -139,18 +139,80 @@ struct ClientProfileDetailsDTOTests {
         #expect(details.waitlist.items.count == 5)
         let wish = try #require(details.wishlist.items.first)
         #expect(wish.productName == "CIRÉ BELLE")
-        #expect(wish.productExternalId == "9484203557112")
-        #expect(wish.variantName == "cherry-red")
+        #expect(wish.productId == "9484203557112")
+        #expect(wish.variantId == "9484203557112::color::cherry-red")
+        #expect(wish.spec == [ProductSpec(key: "color", value: "cherry-red")])
         #expect(wish.imageURL?.host() == "cdn.shopify.com")
         #expect(wish.origin == "manual")
         #expect(wish.availability == "waiting")
         #expect(wish.inStockSince == nil)
         #expect(wish.addedAt == Date(timeIntervalSince1970: 1_795_536_300))  // 2026-11-24T16:05:00Z
-        // Any of the product will do: no variant.
-        #expect(details.wishlist.items[2].variantExternalId == nil)
-        // No image for the product nor its variant.
-        #expect(details.wishlist.items.last?.imageURL == nil)
+        // Any of the product will do: no variant, no trait.
+        #expect(details.wishlist.items[2].variantId == nil)
+        #expect(details.wishlist.items[2].spec.isEmpty)
+        // A variant of two traits, in the server's order; no image for it.
+        let robe = try #require(details.wishlist.items.last)
+        #expect(robe.spec == [ProductSpec(key: "color", value: "green"), ProductSpec(key: "size", value: "S")])
+        #expect(robe.imageURL == nil)
         #expect(details.waitlist.items.first?.productName == "Pull PEACE")
+        #expect(details.waitlist.items.last?.spec.map(\.value) == ["navy", "M"])
+    }
+
+    // MARK: - Transactions
+
+    @Test("The latest transactions, the latest first, each with its lines, store and associate; the client's totals")
+    func transactionsMap() throws {
+        let transactions = ClientProfile.Details(dto: try Self.dto()).transactions
+
+        #expect(transactions.items.count == 10)
+        #expect(transactions.total == 10)
+        #expect(transactions.totalUnits == 14)
+        #expect(transactions.totalSpent == Decimal(string: "2145.9"))
+        let latest = try #require(transactions.items.first)
+        #expect(latest.id == "01M8TQT0R4KFRAHN00GPTAF7KV")
+        #expect(latest.date == Date(timeIntervalSince1970: 1_795_280_700))  // 2026-11-21T17:05:00Z
+        #expect(latest.status == "PAID")
+        #expect(latest.amount == 199)
+        #expect(latest.currency == "EUR")
+        #expect(latest.storeName == "Floor Paris")
+        #expect(latest.salesAssociateName == "Elie Buff")
+        let doudoune = try #require(latest.items.first)
+        #expect(latest.items.count == 1)
+        #expect(doudoune.quantity == 1)
+        #expect(doudoune.price == 199)
+        #expect(doudoune.currency == "EUR")
+        #expect(doudoune.productId == "9484203786488")
+        #expect(doudoune.variantId == "48273262510328")
+        #expect(doudoune.productName == "DOUDOUNE AVYNA")
+        #expect(doudoune.imageURL?.host() == "cdn.shopify.com")
+        #expect(doudoune.spec == [ProductSpec(key: "color", value: "navy"), ProductSpec(key: "size", value: "M")])
+        // Two lines, the second of two pieces: its price is for both.
+        let carmen = try #require(transactions.items.first { $0.items.first?.productName == "ROBE CARMEN" })
+        #expect(carmen.amount == 193)
+        #expect(carmen.items.map(\.quantity) == [1, 2])
+        #expect(carmen.items.last?.price == 98)
+        // A product with no image.
+        let quiberon = try #require(transactions.items.first { $0.items.first?.productName == "VESTE QUIBERON" })
+        #expect(quiberon.items.first?.imageURL == nil)
+    }
+
+    // MARK: - Notes
+
+    @Test("The latest notes, the newest first, each with its text, its dates and its author; how many in all")
+    func notesMap() throws {
+        let notes = ClientProfile.Details(dto: try Self.dto()).notes
+
+        #expect(notes.items.count == 10)
+        #expect(notes.total == 15)
+        let latest = try #require(notes.items.first)
+        #expect(latest.id == "01M8TQVVXBP4K6RMB9XJSD5JGG")
+        #expect(latest.text?.hasPrefix("Doudoune Avyna navy en M") == true)
+        #expect(latest.createdAt == Date(timeIntervalSince1970: 1_795_282_200))  // 2026-11-21T17:30:00Z
+        #expect(latest.updatedAt == latest.createdAt)
+        // Not sent yet (02/12).
+        #expect(latest.storeName == nil)
+        #expect(latest.salesAssociateName == "Elie Buff")
+        #expect(notes.items.last?.id == "01M8TQV9EEXRCZ41SBZMDQB9ZW")
     }
 
     // MARK: - A value a later server adds

@@ -10,7 +10,8 @@ nonisolated extension Color.Resolved {
     /// `#RRGGBBAA`, its opacity last (`00` transparent, `FF` opaque), as CSS
     /// and Figma write it, in either case. `nil` for anything else: a colour
     /// that does not read is a colour not there. The first colours the app
-    /// takes from the server: a segment's tag (`ClientSegment.tagColors`).
+    /// takes from the server: a segment's or a status's tag
+    /// (`FieldValue.tagColors`).
     ///
     /// On `Color.Resolved` rather than `Color`: it is `Equatable`, so a test
     /// compares the colour read with the one expected; a view writes

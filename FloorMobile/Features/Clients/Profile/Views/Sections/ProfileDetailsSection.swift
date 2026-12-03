@@ -23,10 +23,8 @@ import UIKit
 /// write that failed. No button for a client with no phone, or no name
 /// (`ClientItem.phoneContact`).
 ///
-/// The state is the section's and not a button's own: the name and the
-/// button stand side by side when they fit, one under the other when they
-/// do not (`ViewThatFits`, which holds each arrangement as a view of its
-/// own).
+/// The name and the button stand side by side, always: a long name goes on
+/// to a second line.
 ///
 /// A contact changed in Contacts while the page is open is read again the
 /// next time it opens. "Edit" does nothing yet: it comes back with the real
@@ -92,62 +90,53 @@ struct ProfileDetailsSection: View {
 
     // MARK: - Name and contact
 
-    /// The client's name, and the contacts' button when there is one to
-    /// save: side by side, or the button under the name when they do not fit
-    /// — a long name, "Update contact on phone".
+    /// The client's name, as a list row writes it, and the contacts' button
+    /// at the other end. A long name goes on to a second line; the button
+    /// keeps its one line.
     private var nameRow: some View {
-        // A client's name, as a list row writes it.
-        let name = Text(client.displayLabel)
-            .appFont(.rowTitle)
-            .foregroundStyle(Color(.Base.ink))
-        return Group {
-            if client.phoneContact == nil {
-                name
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
-                        name
-                        Spacer(minLength: 0)
-                        contactButton
-                    }
-                    VStack(alignment: .leading, spacing: 10) {
-                        name
-                        contactButton
-                    }
-                    .padding(.vertical, 12)
-                }
-            }
+        HStack(spacing: 12) {
+            Text(client.displayLabel)
+                .appFont(.rowTitle)
+                .foregroundStyle(Color(.Base.ink))
+            Spacer(minLength: 0)
+            contactButton
+                .fixedSize()
         }
-        .frame(maxWidth: .infinity, minHeight: 68, alignment: .leading)
+        .padding(.vertical, 12)
+        .frame(minHeight: 68)
     }
 
     /// "Save to phone", "Update contact on phone", or "Already added" once
     /// the phone has the client. iOS's prominent button, in the app's ink.
+    /// Nothing for a client with no phone, or no name: there is nothing to
+    /// save (`ClientItem.phoneContact`).
     @ViewBuilder
     private var contactButton: some View {
-        if contactStatus == .saved {
-            Label {
-                Text("Already added")
-            } icon: {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(Color(.Status.Fill.success))
+        if client.phoneContact != nil {
+            if contactStatus == .saved {
+                Label {
+                    Text("Already added")
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(Color(.Status.Fill.success))
+                }
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(Color(.OnSurface.textSecondary))
+            } else {
+                Button(action: saveToPhone) {
+                    Label(
+                        contactStatus == nil || contactStatus == .absent
+                            ? String(localized: "Save to phone")
+                            : String(localized: "Update contact on phone"),
+                        systemImage: "person.crop.circle.badge.plus"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .tint(Color(.Base.ink))
+                .disabled(isSaving)
             }
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(Color(.OnSurface.textSecondary))
-        } else {
-            Button(action: saveToPhone) {
-                Label(
-                    contactStatus == nil || contactStatus == .absent
-                        ? String(localized: "Save to phone")
-                        : String(localized: "Update contact on phone"),
-                    systemImage: "person.crop.circle.badge.plus"
-                )
-                .font(.subheadline.weight(.semibold))
-            }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            .tint(Color(.Base.ink))
-            .disabled(isSaving)
         }
     }
 
@@ -194,9 +183,9 @@ struct ProfileDetailsSection: View {
     /// The lines the client has a value for, in the mockup's order.
     private var rows: [(label: String, value: String)] {
         [
-            (String(localized: "Email"), client.primaryEmail?.trimmedNonBlank),
-            (String(localized: "Mobile"), client.primaryPhone?.trimmedNonBlank),
-            (String(localized: "Home address"), client.address?.lines.joined(separator: "\n").trimmedNonBlank),
+            (String(localized: "Email"), client.primaryEmail),
+            (String(localized: "Mobile"), client.primaryPhone),
+            (String(localized: "Home address"), client.displayAddress),
             (String(localized: "Language"), client.languageName),
         ].compactMap { label, value in
             value.map { (label: label, value: $0) }

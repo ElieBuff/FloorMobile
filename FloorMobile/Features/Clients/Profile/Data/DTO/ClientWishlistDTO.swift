@@ -14,19 +14,27 @@ nonisolated enum ClientWishlistDTO {
     struct Item: Decodable, Sendable {
         var id: String
         var product: Product
-        /// `nil` when any of the product will do.
-        var variant: Product?
-        var imageUrl: String?
         var source: String
         var availability: String
         var inStockSince: Date?
         var createdAt: Date
     }
 
-    /// A product, or one of its variants: its id at the brand and its name.
+    /// The product wished for, or the one variant of it.
     struct Product: Decodable, Sendable {
-        var externalId: String
-        var name: String
+        var productId: String
+        /// `nil` when any of the product will do.
+        var variantId: String?
+        var productName: String
+        var imageUrl: String?
+        /// The variant's traits; empty without a variant.
+        var spec: [Spec]
+    }
+
+    /// One trait of the variant: `color` / `cherry-red`.
+    struct Spec: Decodable, Sendable {
+        var key: String
+        var value: String
     }
 }
 
@@ -41,11 +49,11 @@ nonisolated extension ClientWishlist.Item {
     init(dto: ClientWishlistDTO.Item) {
         self.init(
             id: dto.id,
-            productExternalId: dto.product.externalId,
-            productName: dto.product.name,
-            variantExternalId: dto.variant?.externalId,
-            variantName: dto.variant?.name,
-            imageURL: dto.imageUrl.flatMap(URL.init(string:)),
+            productId: dto.product.productId,
+            variantId: dto.product.variantId,
+            productName: dto.product.productName,
+            imageURL: dto.product.imageUrl.flatMap(URL.init(string:)),
+            spec: dto.product.spec.map { ProductSpec(key: $0.key, value: $0.value) },
             origin: dto.source,
             availability: dto.availability,
             inStockSince: dto.inStockSince,

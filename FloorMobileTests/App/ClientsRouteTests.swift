@@ -12,7 +12,7 @@ struct ClientsRouteTests {
 
     /// The row a list showed, carried along to the profile — complete, as one
     /// of the associate's own clients: its address and consents travel too.
-    private static let card = ClientItem(
+    private static let clientCard = ClientItem(
         id: "client-1", firstName: "Alice", lastName: "Martinez", segment: "VIC",
         storeCode: "store-1", storeName: "Regent Street",
         salesAssociateExternalId: "sa-1", salesAssociateName: "Elie Buff",
@@ -27,9 +27,10 @@ struct ClientsRouteTests {
         #expect(ClientsRoute.profile(id: "client-1") == ClientsRoute.profile(id: "client-1"))
         #expect(ClientsRoute.profile(id: "client-1") != ClientsRoute.profile(id: "client-2"))
         #expect(
-            ClientsRoute.profile(id: "client-1", card: Self.card) == ClientsRoute.profile(id: "client-1", card: Self.card)
+            ClientsRoute.profile(id: "client-1", clientCard: Self.clientCard)
+                == ClientsRoute.profile(id: "client-1", clientCard: Self.clientCard)
         )
-        #expect(ClientsRoute.profile(id: "client-1", card: Self.card) != ClientsRoute.profile(id: "client-1"))
+        #expect(ClientsRoute.profile(id: "client-1", clientCard: Self.clientCard) != ClientsRoute.profile(id: "client-1"))
     }
 
     @Test("A route round-trips through Codable, keeping its id — the basis for state restoration and deep links")
@@ -42,7 +43,7 @@ struct ClientsRouteTests {
 
     @Test("A route round-trips through Codable with the card it carries")
     func codableRoundTripWithCard() throws {
-        let route = ClientsRoute.profile(id: "client-1", card: Self.card)
+        let route = ClientsRoute.profile(id: "client-1", clientCard: Self.clientCard)
         let data = try JSONEncoder().encode(route)
         let decoded = try JSONDecoder().decode(ClientsRoute.self, from: data)
         #expect(decoded == route)

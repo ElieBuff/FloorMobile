@@ -28,19 +28,19 @@ struct SetupServiceTests {
 
         #expect(requestedPath.withLock { $0 }?.hasSuffix("setup") == true)
         let context = ModelContext(container)
-        let reasons = try context.fetch(EnumValue.descriptor(for: .taskReason))
+        let reasons = try context.fetch(FieldValue.descriptor(for: .taskReason))
         #expect(reasons.count == 6)
         #expect(reasons.first?.value == "BIRTHDAY")
 
         // A second field on the same entity is stored beside the first, not
         // instead of it — `event` carries `reason`, `meetingType` and `status`.
-        let types = try context.fetch(EnumValue.descriptor(for: .eventMeetingType))
+        let types = try context.fetch(FieldValue.descriptor(for: .eventMeetingType))
         #expect(types.map(\.value) == ["IN_PERSON", "VIDEO_CALL"])
 
         // The two status vocabularies are distinct lists, kept apart by entity.
-        let taskStatuses = try context.fetch(EnumValue.descriptor(for: .taskStatus))
+        let taskStatuses = try context.fetch(FieldValue.descriptor(for: .taskStatus))
         #expect(taskStatuses.map(\.value) == ["TO_DO", "COMPLETED", "CANCELED"])
-        let eventStatuses = try context.fetch(EnumValue.descriptor(for: .eventStatus))
+        let eventStatuses = try context.fetch(FieldValue.descriptor(for: .eventStatus))
         #expect(eventStatuses.map(\.value) == ["PLANNED", "CONFIRMED", "COMPLETED", "CANCELLED"])
     }
 
@@ -59,8 +59,8 @@ struct SetupServiceTests {
         #expect(!fields.isEmpty)
         let context = ModelContext(container)
         for (field, values) in fields {
-            let key = EnumValue.Key(entityName: entity, field: field)
-            let stored = try context.fetch(EnumValue.descriptor(for: key))
+            let key = FieldValue.Key(entityName: entity, field: field)
+            let stored = try context.fetch(FieldValue.descriptor(for: key))
             #expect(stored.map(\.value) == values, "\(entity).\(field)")
         }
     }
@@ -70,17 +70,18 @@ struct SetupServiceTests {
         let client = Self.serving("setup")
         let container = try Self.inMemoryContainer()
         container.mainContext.insert(
-            EnumValue(entityName: "task", field: "reason", value: "RETIRED", rank: 99)
+            FieldValue(entityName: "task", field: "reason", value: "RETIRED", rank: 99)
         )
         try container.mainContext.save()
 
         try await SetupService(modelContainer: container).synchronize(using: client)
 
         let values = try ModelContext(container)
-            .fetch(FetchDescriptor<EnumValue>())
+            .fetch(FetchDescriptor<FieldValue>())
             .map(\.value)
         #expect(!values.contains("RETIRED"))
-        #expect(values.count == (try Fixture.enumsValueCount()))
+        // The vocabulary, and the fixture's four segments beside it.
+        #expect(values.count == (try Fixture.enumsValueCount()) + 4)
     }
 
     @Test("Syncing the same setup twice leaves no duplicates")
@@ -93,10 +94,10 @@ struct SetupServiceTests {
         try await service.synchronize(using: client)
 
         let context = ModelContext(container)
-        #expect(try context.fetchCount(FetchDescriptor<EnumValue>()) == (try Fixture.enumsValueCount()))
+        // The vocabulary and the fixture's four segments, once each.
+        #expect(try context.fetchCount(FetchDescriptor<FieldValue>()) == (try Fixture.enumsValueCount()) + 4)
         #expect(try context.fetchCount(FetchDescriptor<ClientFilter>()) == 4)
         #expect(try context.fetchCount(FetchDescriptor<ClientSort>()) == 7)
-        #expect(try context.fetchCount(FetchDescriptor<ClientSegment>()) == 4)
     }
 
     @Test("A vocabulary the server reordered is rewritten")
@@ -116,7 +117,7 @@ struct SetupServiceTests {
 
         // Same two values, listed the other way round: `rank` is what the
         // pickers order by, so the new order is the one they show.
-        let reasons = try ModelContext(container).fetch(EnumValue.descriptor(for: .taskReason))
+        let reasons = try ModelContext(container).fetch(FieldValue.descriptor(for: .taskReason))
         #expect(reasons.map(\.value) == ["FOLLOW_UP", "BIRTHDAY"])
     }
 
@@ -127,7 +128,7 @@ struct SetupServiceTests {
         }
         let container = try Self.inMemoryContainer()
         container.mainContext.insert(
-            EnumValue(entityName: "task", field: "reason", value: "KEPT", rank: 0)
+            FieldValue(entityName: "task", field: "reason", value: "KEPT", rank: 0)
         )
         container.mainContext.insert(
             ClientFilter(id: "kept", titleKey: "client.filter.kept", selectionRaw: "SINGLE", rank: 0, values: [])
@@ -141,7 +142,7 @@ struct SetupServiceTests {
         // Nothing is deleted before the new set is in hand: an old
         // configuration beats none.
         let context = ModelContext(container)
-        #expect(try context.fetch(FetchDescriptor<EnumValue>()).map(\.value) == ["KEPT"])
+        #expect(try context.fetch(FetchDescriptor<FieldValue>()).map(\.value) == ["KEPT"])
         #expect(try context.fetch(FetchDescriptor<ClientFilter>()).map(\.id) == ["kept"])
     }
 
@@ -296,18 +297,16 @@ struct SetupServiceTests {
         #expect(try ModelContext(container).fetch(FetchDescriptor<ClientSort>()).map(\.value) == ["a"])
     }
 
-    // MARK: - Client segments
+    // MARK: - Client segments and statuses
 
-    @Test("The brand's segments are kept in its order, with their colours")
+    @Test("The brand's segments are kept as values of client.segment, in its order, with their colours")
     func synchronizePersistsSegments() async throws {
         let container = try Self.inMemoryContainer()
 
         try await SetupService(modelContainer: container).synchronize(using: Self.serving("setup"))
 
-        let segments = try ModelContext(container).fetch(
-            FetchDescriptor<ClientSegment>(sortBy: [SortDescriptor(\.rank)])
-        )
-        #expect(segments.map(\.code) == ["VIP", "VIC", "Connoisseur", "One Timer"])
+        let segments = try ModelContext(container).fetch(FieldValue.descriptor(for: .clientSegment))
+        #expect(segments.map(\.value) == ["VIP", "VIC", "Connoisseur", "One Timer"])
         #expect(segments.map(\.rank) == Array(0..<4))
         let oneTimer = try #require(segments.last)
         #expect(oneTimer.backgroundColorHex == "#1454601A")
@@ -329,9 +328,59 @@ struct SetupServiceTests {
         try await service.synchronize(using: client)
         try await service.synchronize(using: client)
 
-        let segments = try ModelContext(container).fetch(FetchDescriptor<ClientSegment>())
-        #expect(segments.map(\.code) == ["VIC"])
+        let segments = try ModelContext(container).fetch(FieldValue.descriptor(for: .clientSegment))
+        #expect(segments.map(\.value) == ["VIC"])
         #expect(segments.first?.backgroundColorHex == "#000000")
+    }
+
+    @Test("The brand's statuses are kept as values of client.status, in its order, with their colours")
+    func synchronizePersistsStatuses() async throws {
+        let client = Self.makeClient { request in
+            (Self.response(request, statusCode: 200), try Self.payload(statuses: [("recent", "#14545F"), ("new", "#1454603D")]))
+        }
+        let container = try Self.inMemoryContainer()
+
+        try await SetupService(modelContainer: container).synchronize(using: client)
+
+        let statuses = try ModelContext(container).fetch(FieldValue.descriptor(for: .clientStatus))
+        #expect(statuses.map(\.value) == ["recent", "new"])
+        #expect(statuses.map(\.rank) == [0, 1])
+        #expect(statuses.first?.backgroundColorHex == "#14545F")
+        #expect(statuses.first?.textColorHex == "#FFFFFF")
+    }
+
+    @Test("A setup without statuses does not fail: none are kept")
+    func synchronizeWithoutStatuses() async throws {
+        // `payload` writes no `statuses` key unless given some, as a server
+        // from before them would.
+        let client = Self.makeClient { request in
+            (Self.response(request, statusCode: 200), try Self.payload(segments: [("VIC", "#14545F")]))
+        }
+        let container = try Self.inMemoryContainer()
+
+        try await SetupService(modelContainer: container).synchronize(using: client)
+
+        let context = ModelContext(container)
+        #expect(try context.fetch(FieldValue.descriptor(for: .clientStatus)).isEmpty)
+        #expect(try context.fetch(FieldValue.descriptor(for: .clientSegment)).map(\.value) == ["VIC"])
+    }
+
+    @Test("The vocabulary, the segments and the statuses are written together: none erases the others")
+    func synchronizeKeepsEveryBlock() async throws {
+        let client = Self.makeClient { request in
+            (
+                Self.response(request, statusCode: 200),
+                try Self.payload(segments: [("VIC", "#14545F")], statuses: [("recent", "#1454603D")])
+            )
+        }
+        let container = try Self.inMemoryContainer()
+
+        try await SetupService(modelContainer: container).synchronize(using: client)
+
+        let context = ModelContext(container)
+        #expect(try context.fetch(FieldValue.descriptor(for: .taskReason)).map(\.value) == ["FOLLOW_UP"])
+        #expect(try context.fetch(FieldValue.descriptor(for: .clientSegment)).map(\.value) == ["VIC"])
+        #expect(try context.fetch(FieldValue.descriptor(for: .clientStatus)).map(\.value) == ["recent"])
     }
 
     @Test("A setup without an associate does not fail, and hands back none")
@@ -351,17 +400,38 @@ struct SetupServiceTests {
 
     /// A minimal `GET setup` body: one vocabulary field in the given order,
     /// the given filters, each with no value, the given sorts, the given
-    /// segments, each with its fill and a white text, and the associate of
-    /// the real fixture with the given language, without a store — or `null`
-    /// for them.
+    /// segments and statuses, each with its fill and a white text — no
+    /// `statuses` key at all without any —, and the associate of the real
+    /// fixture with the given language, without a store — or `null` for them.
     private nonisolated static func payload(
         taskReasons: [String] = ["FOLLOW_UP"],
         filters: [(id: String, titleKey: String)] = [],
         sorts: [(value: String, position: Int, isDefault: Bool)] = [],
         segments: [(code: String, backgroundColor: String)] = [],
+        statuses: [(code: String, backgroundColor: String)] = [],
         language: String? = "Fr",
         associate: Bool = true
     ) throws -> Data {
+        let styled: ([(code: String, backgroundColor: String)]) -> [[String: Any]] = { values in
+            values.map {
+                ["code": $0.code, "style": ["backgroundColor": $0.backgroundColor, "textColor": "#FFFFFF"]]
+            }
+        }
+        var configuration: [String: Any] = [
+            "filters": filters.map {
+                ["id": $0.id, "titleKey": $0.titleKey, "selection": "SINGLE", "values": [Any]()] as [String: Any]
+            },
+            "sorts": sorts.map {
+                [
+                    "value": $0.value, "labelKey": "client.sort.\($0.value)", "direction": "desc",
+                    "isDefault": $0.isDefault, "position": $0.position,
+                ] as [String: Any]
+            },
+            "segments": styled(segments),
+        ]
+        if !statuses.isEmpty {
+            configuration["statuses"] = styled(statuses)
+        }
         let salesAssociate: Any = associate
             ? [
                 "id": "01KTRSFERMNXK5FGSQW11M1478", "externalId": "378970372512460673",
@@ -370,23 +440,7 @@ struct SetupServiceTests {
             : NSNull()
         let body: [String: Any] = [
             "enums": ["task": ["reason": taskReasons]],
-            "clientConfiguration": [
-                "filters": filters.map {
-                    ["id": $0.id, "titleKey": $0.titleKey, "selection": "SINGLE", "values": [Any]()] as [String: Any]
-                },
-                "sorts": sorts.map {
-                    [
-                        "value": $0.value, "labelKey": "client.sort.\($0.value)", "direction": "desc",
-                        "isDefault": $0.isDefault, "position": $0.position,
-                    ] as [String: Any]
-                },
-                "segments": segments.map {
-                    [
-                        "code": $0.code,
-                        "style": ["backgroundColor": $0.backgroundColor, "textColor": "#FFFFFF"],
-                    ] as [String: Any]
-                },
-            ],
+            "clientConfiguration": configuration,
             "salesAssociate": salesAssociate,
         ]
         return try JSONSerialization.data(withJSONObject: body)
@@ -394,7 +448,7 @@ struct SetupServiceTests {
 
     private static func inMemoryContainer() throws -> ModelContainer {
         try ModelContainer(
-            for: EnumValue.self, ClientFilter.self, ClientSegment.self, ClientSort.self,
+            for: FieldValue.self, ClientFilter.self, ClientSort.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }

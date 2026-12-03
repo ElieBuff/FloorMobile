@@ -16,11 +16,11 @@ import Foundation
 /// what a call brings as it ends, and what reads the rest is left as it is.
 /// A plain value, never stored.
 ///
-/// Read by the page for one thing today, on made-up data while it is rebuilt
-/// from the mockups, section by section (the user's decision, 22/11): what
-/// the profile has not completed yet (`notCompleted`, from
-/// `ClientProfileSample.profile`). Each call is made again as the section
-/// that shows it comes back.
+/// The page, rebuilt from the mockups section by section (the user's
+/// decision, 22/11), asks for the three parts and reads two today: the
+/// details — what the client likes (`preferenceTags`), what their profile
+/// has not completed yet (`notCompleted`) — and the summary's brief. The
+/// timeline is shown as its section comes back.
 nonisolated struct ClientProfile: Sendable {
     /// The client whose profile it is.
     let clientID: String
@@ -32,9 +32,9 @@ nonisolated struct ClientProfile: Sendable {
     var timeline: Loadable<ClientTimeline> = .loading
 
     /// What `client/{id}` answers: the client's card and, beside it, their
-    /// tastes, sizes, dates, household, wishlist and waitlist — the card and
-    /// six more parts, of one answer, so of one state, in one `Loadable`
-    /// (`details`). Its
+    /// tastes, sizes, dates, household, wishlist, waitlist, latest
+    /// transactions and latest notes — the card and eight more parts, of one
+    /// answer, so of one state, in one `Loadable` (`details`). Its
     /// fields are `var`s: a write that answers with one part (a taste added
     /// answers with the tastes) will replace that part in the value loaded.
     nonisolated struct Details: Sendable, Equatable {
@@ -53,6 +53,10 @@ nonisolated struct ClientProfile: Sendable {
         var wishlist: ClientWishlist
         /// What they wait for to come in.
         var waitlist: ClientWaitlist
+        /// Their latest transactions, and what they bought in all.
+        var transactions: ClientTransactions
+        /// The latest notes written about them, and how many there are.
+        var notes: ClientNotes
     }
 
     /// Why a part could not be loaded — the details', else the summary's,
@@ -101,6 +105,20 @@ nonisolated extension ClientProfile {
     /// in the mockup's order.
     var notCompleted: [ToComplete] {
         ToComplete.allCases.filter { $0.isMissing(in: self) }
+    }
+}
+
+nonisolated extension ClientProfile.Details {
+
+    // MARK: - Display
+
+    /// What the client likes, as "Preferences" shows it: their sizes, then
+    /// their tastes, each as its tag says it (`displayText`), with who wrote
+    /// it — `ai` for Tolby, whose tags are drawn apart. A taste with nothing
+    /// to write is left out.
+    var preferenceTags: [(origin: String, text: String)] {
+        sizes.map { ($0.origin, $0.displayText) }
+            + preferences.compactMap { preference in preference.displayText.map { (preference.origin, $0) } }
     }
 }
 

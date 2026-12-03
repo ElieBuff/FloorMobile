@@ -23,7 +23,10 @@
     },
     "primaryEmail": "jdasilva@example.test",
     "primaryPhone": "+33612345678",
-    "statuses": [],
+    "statuses": [
+        "recent",
+        "awaitingReply"
+    ],
     "mainAddress": {
         "street": "12 avenue Montaigne, Bâtiment B, 3e étage",
         "postalCode": "75008",
@@ -654,14 +657,17 @@
         {
             "id": "01M8BGZ5Q91Q5SJ3K5YK189217",
             "product": {
-                "externalId": "9484203557112",
-                "name": "CIRÉ BELLE"
+                "productId": "9484203557112",
+                "variantId": "9484203557112::color::cherry-red",
+                "productName": "CIRÉ BELLE",
+                "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/belle.jpg?v=1776975108",
+                "spec": [
+                    {
+                        "key": "color",
+                        "value": "cherry-red"
+                    }
+                ]
             },
-            "variant": {
-                "externalId": "9484203557112::color::cherry-red",
-                "name": "cherry-red"
-            },
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/belle.jpg?v=1776975108",
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -670,14 +676,17 @@
         {
             "id": "01M8BGZ5QB7JN9J0VNSET15XGD",
             "product": {
-                "externalId": "9484207423736",
-                "name": "T-SHIRT COPA"
+                "productId": "9484207423736",
+                "variantId": "9484207423736::color::sky-blue",
+                "productName": "T-SHIRT COPA",
+                "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/calvi.jpg?v=1776975291",
+                "spec": [
+                    {
+                        "key": "color",
+                        "value": "sky-blue"
+                    }
+                ]
             },
-            "variant": {
-                "externalId": "9484207423736::color::sky-blue",
-                "name": "sky-blue"
-            },
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/calvi.jpg?v=1776975291",
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -686,11 +695,12 @@
         {
             "id": "01M8BGZ5QBCPWX26CSAHPVMNCE",
             "product": {
-                "externalId": "9484204409080",
-                "name": "DOUDOUNE ALEXA"
+                "productId": "9484204409080",
+                "variantId": null,
+                "productName": "DOUDOUNE ALEXA",
+                "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/alexa.jpg?v=1776975149",
+                "spec": []
             },
-            "variant": null,
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/alexa.jpg?v=1776975149",
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -699,11 +709,12 @@
         {
             "id": "01M8BGZ5QBFZJ907KPVQJ7DFY3",
             "product": {
-                "externalId": "9484200313080",
-                "name": "Echarpe OLIVIA"
+                "productId": "9484200313080",
+                "variantId": null,
+                "productName": "Echarpe OLIVIA",
+                "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/WhatsAppImage2025-12-04a09.23.28_bc05c86f_c2e54c45-c887-42fe-8baf-011ddf51e3e3.jpg?v=1776974952",
+                "spec": []
             },
-            "variant": null,
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/WhatsAppImage2025-12-04a09.23.28_bc05c86f_c2e54c45-c887-42fe-8baf-011ddf51e3e3.jpg?v=1776974952",
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -712,14 +723,21 @@
         {
             "id": "01M8BGZ5QBYQNJJGFESKEBY70A",
             "product": {
-                "externalId": "seed-cat-robe-solene",
-                "name": "ROBE SOLÈNE"
+                "productId": "seed-cat-robe-solene",
+                "variantId": "seed-cat-robe-solene-green-S",
+                "productName": "ROBE SOLÈNE",
+                "imageUrl": null,
+                "spec": [
+                    {
+                        "key": "color",
+                        "value": "green"
+                    },
+                    {
+                        "key": "size",
+                        "value": "S"
+                    }
+                ]
             },
-            "variant": {
-                "externalId": "seed-cat-robe-solene-green-S",
-                "name": "ROBE SOLÈNE — green — S"
-            },
-            "imageUrl": null,
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -730,14 +748,17 @@
         {
             "id": "01M8BGZ5QBPAM1JT27YSQG0G4N",
             "product": {
-                "externalId": "9484200444152",
-                "name": "Pull PEACE"
+                "productId": "9484200444152",
+                "variantId": "9484200444152::color::old-pink",
+                "productName": "Pull PEACE",
+                "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/PEACE.jpg?v=1776974959",
+                "spec": [
+                    {
+                        "key": "color",
+                        "value": "old-pink"
+                    }
+                ]
             },
-            "variant": {
-                "externalId": "9484200444152::color::old-pink",
-                "name": "old-pink"
-            },
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/PEACE.jpg?v=1776974959",
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -746,14 +767,17 @@
         {
             "id": "01M8BGZ5QBZF5BTNQ4C2N2Q6X9",
             "product": {
-                "externalId": "9484207685880",
-                "name": "VESTE ACACIA"
+                "productId": "9484207685880",
+                "variantId": "9484207685880::color::lagoon-blue",
+                "productName": "VESTE ACACIA",
+                "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/acacia.jpg?v=1776975319",
+                "spec": [
+                    {
+                        "key": "color",
+                        "value": "lagoon-blue"
+                    }
+                ]
             },
-            "variant": {
-                "externalId": "9484207685880::color::lagoon-blue",
-                "name": "lagoon-blue"
-            },
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/acacia.jpg?v=1776975319",
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -762,11 +786,12 @@
         {
             "id": "01M8BGZ5QBA9ZEK76TP4NS46Z5",
             "product": {
-                "externalId": "9465831817464",
-                "name": "The Complete Snowboard"
+                "productId": "9465831817464",
+                "variantId": null,
+                "productName": "The Complete Snowboard",
+                "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/Main_589fc064-24a2-4236-9eaf-13b2bd35d21d.jpg?v=1775231873",
+                "spec": []
             },
-            "variant": null,
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/Main_589fc064-24a2-4236-9eaf-13b2bd35d21d.jpg?v=1775231873",
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -775,11 +800,12 @@
         {
             "id": "01M8BGZ5QBC55ZXAKQM2TKFG6C",
             "product": {
-                "externalId": "9484200837368",
-                "name": "Ciré ALINÉA"
+                "productId": "9484200837368",
+                "variantId": null,
+                "productName": "Ciré ALINÉA",
+                "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/alinea.jpg?v=1776974985",
+                "spec": []
             },
-            "variant": null,
-            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/alinea.jpg?v=1776974985",
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
@@ -788,18 +814,747 @@
         {
             "id": "01M8BGZ5QC6M1KD72Z1HNDZK32",
             "product": {
-                "externalId": "seed-cat-pull-armor",
-                "name": "PULL ARMOR"
+                "productId": "seed-cat-pull-armor",
+                "variantId": "seed-cat-pull-armor-navy-M",
+                "productName": "PULL ARMOR",
+                "imageUrl": null,
+                "spec": [
+                    {
+                        "key": "color",
+                        "value": "navy"
+                    },
+                    {
+                        "key": "size",
+                        "value": "M"
+                    }
+                ]
             },
-            "variant": {
-                "externalId": "seed-cat-pull-armor-navy-M",
-                "name": "PULL ARMOR — navy — M"
-            },
-            "imageUrl": null,
             "source": "manual",
             "availability": "waiting",
             "inStockSince": null,
             "createdAt": "2026-05-27T18:20:00.000Z"
         }
-    ]
+    ],
+    "transactions": {
+        "items": [
+            {
+                "type": "transaction",
+                "id": "01M8TQT0R4KFRAHN00GPTAF7KV",
+                "date": "2026-11-21T17:05:00.000Z",
+                "status": "PAID",
+                "title": "DOUDOUNE AVYNA",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 1
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 199,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 199,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484203786488",
+                            "variantId": "48273262510328",
+                            "productName": "DOUDOUNE AVYNA",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/AVYNAnavy1.png?v=1776975116",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "navy"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "M"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8TQT02A5H5YEP6PXXY0Z8NY",
+                "date": "2026-09-12T14:20:00.000Z",
+                "status": "PAID",
+                "title": "Lampe de table \"Stelo\"",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 1
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 189,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 189,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484178915576",
+                            "variantId": "48273156374776",
+                            "productName": "Lampe de table \"Stelo\"",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/aa770ea8-70a6-46c4-a289-168c3693474b_1200x1200_fill.jpg?v=1776973928",
+                            "spec": []
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8TQSZA3K48GD8Z3CJ7AVRAE",
+                "date": "2026-06-20T16:45:00.000Z",
+                "status": "PAID",
+                "title": "VESTE PEARL",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 1
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 149,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 149,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484208734456",
+                            "variantId": "48273328963832",
+                            "productName": "VESTE PEARL",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/PEARLnavy-white1.jpg?v=1776975351",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "Navy White"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "M"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8TQSYHARG1KSJFDTEAEXKDZ",
+                "date": "2026-04-11T11:10:00.000Z",
+                "status": "PAID",
+                "title": "ROBE CARMEN · T-SHIRT CABESTAN",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 3
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 193,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 95,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484207522040",
+                            "variantId": "48273310482680",
+                            "productName": "ROBE CARMEN",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/CARMENtricolnavy1.jpg?v=1776975293",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "Tricolor Navy"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "M"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "quantity": 2,
+                        "price": {
+                            "amount": 98,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484208439544",
+                            "variantId": "48273325588728",
+                            "productName": "T-SHIRT CABESTAN",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/CABESTANnavy-o.white1.jpg?v=1776975339",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "Navy White"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "M"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8TQSXS8MVW6SKHDPZVG4RFJ",
+                "date": "2026-02-14T15:30:00.000Z",
+                "status": "PAID",
+                "title": "PULL PLANCTON",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 1
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 109,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 109,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484204867832",
+                            "variantId": "48273275257080",
+                            "productName": "PULL PLANCTON",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/PLANCTONnavy1.jpg?v=1776975169",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "Navy"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "M"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8BGZ5QNQ5XF1GHHAP9KMS6J",
+                "date": "2025-12-13T16:20:00.000Z",
+                "status": "PAID",
+                "title": "VESTE QUIBERON",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 1
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 175,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 175,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "seed-cat-veste-quiberon",
+                            "variantId": "seed-cat-veste-quiberon-navy-M",
+                            "productName": "VESTE QUIBERON",
+                            "imageUrl": null,
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "navy"
+                                },
+                                {
+                                    "key": "size",
+                                    "value": "M"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8BGZ5QVF1KMN59G58WDH4KW",
+                "date": "2024-09-07T15:45:00.000Z",
+                "status": "PAID",
+                "title": "POLAIRE ALARIC",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 1
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 79,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 79,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484204441848",
+                            "variantId": "9484204441848::color::navy-2",
+                            "productName": "POLAIRE ALARIC",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/Alaric.jpg?v=1776975152",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "navy-2"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8BGZ5QWM2A6NMQKJJEE1H48",
+                "date": "2023-04-15T11:35:00.000Z",
+                "status": "PAID",
+                "title": "CIRÉ BRITANNY",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 1
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 139,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 139,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484206702840",
+                            "variantId": "9484206702840::color::yellow",
+                            "productName": "CIRÉ BRITANNY",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/Brittany.jpg?v=1776975262",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "yellow"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8BGZ5QT81RGDFFRTYM6KKQJ",
+                "date": "2022-11-19T14:10:00.000Z",
+                "status": "PAID",
+                "title": "Lampe de table ALBA",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 1
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 220,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 220,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "seed-cat-lampe-alba",
+                            "variantId": "seed-cat-lampe-alba-sand",
+                            "productName": "Lampe de table ALBA",
+                            "imageUrl": null,
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "sand"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "type": "transaction",
+                "id": "01M8BGZ5QV81C8H48NF7S4XAFR",
+                "date": "2021-06-26T17:50:00.000Z",
+                "status": "PAID",
+                "title": "T-SHIRT CHIARA · DEBARDEUR CRISTINA",
+                "subtitle": [
+                    {
+                        "type": "itemCount",
+                        "count": 2
+                    },
+                    {
+                        "type": "amount",
+                        "amount": 80,
+                        "currency": "EUR"
+                    }
+                ],
+                "items": [
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 45,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484202737912",
+                            "variantId": "9484202737912::color::navy-white",
+                            "productName": "T-SHIRT CHIARA",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/chiara.jpg?v=1776975067",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "Navy White"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "quantity": 1,
+                        "price": {
+                            "amount": 35,
+                            "currency": "EUR"
+                        },
+                        "product": {
+                            "productId": "9484204605688",
+                            "variantId": "9484204605688::color::white-navy",
+                            "productName": "DEBARDEUR CRISTINA",
+                            "imageUrl": "https://cdn.shopify.com/s/files/1/0820/0640/9464/files/christina.jpg?v=1776975158",
+                            "spec": [
+                                {
+                                    "key": "color",
+                                    "value": "white-navy"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "store": {
+                    "id": "c0fc8c70-6407-43b8-9652-a3794013340d",
+                    "externalId": "seed-store-01",
+                    "storeCode": "seed-store-01",
+                    "name": "Floor Paris"
+                },
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            }
+        ],
+        "total": 10,
+        "totalUnits": 14,
+        "totalSpent": {
+            "amount": 2145.9,
+            "currency": "EUR"
+        }
+    },
+    "notes": {
+        "items": [
+            {
+                "id": "01M8TQVVXBP4K6RMB9XJSD5JGG",
+                "text": "Doudoune Avyna navy en M pour l'hiver. Elle demande à être prévenue par WhatsApp si la doudoune Aspen revient en navy. La rappeler début janvier pour les soldes, et penser à un cadeau de Noël pour Thomas.",
+                "createdAt": "2026-11-21T17:30:00.000Z",
+                "updatedAt": "2026-11-21T17:30:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQVV57KW5Z3QYH9VVCEA1R",
+                "text": "Lampe Stelo pour le salon : ils ont refait l'appartement cet été. Toujours la même demande, une lumière chaude. Elle aimerait une suspension assortie pour la salle à manger, à lui montrer à la prochaine visite.",
+                "createdAt": "2026-09-12T14:50:00.000Z",
+                "updatedAt": "2026-09-12T14:50:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQVTG0085J6PX1M6BF0YZK",
+                "text": "Retour du mariage d'Hélène, ravie : la robe Carmen a eu beaucoup de succès. Elle a pris la veste Pearl en M pour la rentrée. Préfère désormais être contactée par WhatsApp plutôt que par email.",
+                "createdAt": "2026-06-20T17:15:00.000Z",
+                "updatedAt": "2026-06-20T17:15:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQVSTQTJTX7R5QVFBGG7DT",
+                "text": "Robe Carmen tricolore et deux t-shirts Cabestan, tout en M. Elle prépare le mariage de sa sœur Hélène, le 13 juin à La Baule, et cherche encore une veste légère à porter par-dessus la robe.",
+                "createdAt": "2026-04-11T11:40:00.000Z",
+                "updatedAt": "2026-04-11T11:40:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQVS3JC7BXBFQY5F0JDS23",
+                "text": "Pull Plancton gris en M, « un cadeau de Saint-Valentin pour moi ». Elle l'a essayé longuement pour vérifier que la maille ne grattait pas : validé.",
+                "createdAt": "2026-02-14T16:00:00.000Z",
+                "updatedAt": "2026-02-14T16:00:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQVC5Z5WEG00FB7WDSNEF9",
+                "text": "Veste Quiberon navy en M, parfaite du premier coup. Elle part en Bretagne pour le Nouvel An, du côté de Quiberon justement, ce qui l'a fait sourire.",
+                "createdAt": "2025-12-13T16:45:00.000Z",
+                "updatedAt": "2025-12-13T16:45:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQVBHAZ9191Q6PTEQFKVS0",
+                "text": "Polaire Alaric navy. Camille entre au lycée cette année, Jeanne dit avoir moins de temps pour passer en boutique en semaine : plutôt le samedi après-midi.",
+                "createdAt": "2024-09-07T16:10:00.000Z",
+                "updatedAt": "2024-09-07T16:10:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQVAV1EEHYPKQTAXY02BDH",
+                "text": "Ciré Britanny jaune, « envie de couleur pour une fois ». Son anniversaire est le 22 avril : penser à lui écrire chaque année quelques jours avant.",
+                "createdAt": "2023-04-15T12:00:00.000Z",
+                "updatedAt": "2023-04-15T12:00:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQVA3JTV5ZYJNK2WH4PXP4",
+                "text": "Lampe Alba sable pour son bureau à la maison : elle télétravaille désormais deux jours par semaine. Elle cherche une lumière chaude, pas de LED froide.",
+                "createdAt": "2022-11-19T14:35:00.000Z",
+                "updatedAt": "2022-11-19T14:35:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            },
+            {
+                "id": "01M8TQV9EEXRCZ41SBZMDQB9ZW",
+                "text": "T-shirt Chiara et débardeur Cristina avant de partir tout l'été à l'île de Ré, dans la maison de famille de Thomas. Elle y passe juillet et août chaque année.",
+                "createdAt": "2021-06-26T18:15:00.000Z",
+                "updatedAt": "2021-06-26T18:15:00.000Z",
+                "salesAssociate": {
+                    "id": "01KTRSFERMNXK5FGSQW11M1478",
+                    "externalId": "378970372512460673",
+                    "firstName": "Elie",
+                    "lastName": "Buff",
+                    "preferredLanguage": null
+                }
+            }
+        ],
+        "total": 15
+    }
 }

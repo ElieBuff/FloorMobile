@@ -1,5 +1,5 @@
 //
-//  ClientSegmentDTOTests.swift
+//  ReferenceValueDTOTests.swift
 //  FloorMobileTests
 //
 
@@ -7,10 +7,10 @@ import Foundation
 import Testing
 @testable import FloorMobile
 
-@Suite("Client segment DTO")
-struct ClientSegmentDTOTests {
+@Suite("Reference value DTO")
+struct ReferenceValueDTOTests {
 
-    private static func segments() throws -> [ClientSegmentDTO.Response] {
+    private static func segments() throws -> [ReferenceValueDTO.Response] {
         try APIClient.makeDecoder()
             .decode(SetupDTO.Response.self, from: try Fixture.data("setup"))
             .clientConfiguration.segments
@@ -25,26 +25,29 @@ struct ClientSegmentDTOTests {
         #expect(segments.last?.style.textColor == "#1D5560")
     }
 
-    @Test("A segment the console has not coloured comes as an empty style")
+    @Test("A value the console has not coloured comes as an empty style")
     func emptyStyle() throws {
         let json = Data(#"{ "code": "Explorer", "style": {} }"#.utf8)
 
-        let dto = try APIClient.makeDecoder().decode(ClientSegmentDTO.Response.self, from: json)
+        let dto = try APIClient.makeDecoder().decode(ReferenceValueDTO.Response.self, from: json)
 
         #expect(dto.code == "Explorer")
         #expect(dto.style.backgroundColor == nil)
         #expect(dto.style.textColor == nil)
     }
 
-    @Test("A segment maps with its colours, raw, and the rank it is given")
-    func segmentMaps() throws {
+    @Test("A value maps under its key, with its colours, raw, and the rank it is given")
+    func valueMaps() throws {
         let dto = try #require(try Self.segments().first { $0.code == "Connoisseur" })
 
-        let segment = ClientSegment(dto: dto, rank: 1)
+        let value = FieldValue(dto: dto, key: .clientSegment, rank: 1)
 
-        #expect(segment.code == "Connoisseur")
-        #expect(segment.backgroundColorHex == "#1454600D")
-        #expect(segment.textColorHex == "#2A5A63")
-        #expect(segment.rank == 1)
+        #expect(value.id == "client.segment|Connoisseur")
+        #expect(value.entityName == "client")
+        #expect(value.field == "segment")
+        #expect(value.value == "Connoisseur")
+        #expect(value.backgroundColorHex == "#1454600D")
+        #expect(value.textColorHex == "#2A5A63")
+        #expect(value.rank == 1)
     }
 }

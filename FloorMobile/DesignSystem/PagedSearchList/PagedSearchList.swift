@@ -31,7 +31,7 @@ import SwiftUI
 /// PagedSearchList(pages: $pages, query: text) {
 ///     try await services.clients.searchClients($0, after: $1, using: session.api)
 /// } row: { client in
-///     ClientRow(client: client, segment: ClientSegment.named(client.segment, in: segments))
+///     ClientRow(client: client, segment: FieldValue.named(client.segment, in: segments))
 /// }
 /// ```
 ///

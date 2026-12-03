@@ -121,7 +121,7 @@ struct TaskDetailView: View {
 
 #Preview {
     let container = try! ModelContainer(
-        for: AgendaTask.self, EnumValue.self,
+        for: AgendaTask.self, FieldValue.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     container.mainContext.insert(AgendaTask(

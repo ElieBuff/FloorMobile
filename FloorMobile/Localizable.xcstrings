@@ -83,6 +83,9 @@
         }
       }
     },
+    "^[%lld piece](inflect: true)" : {
+
+    },
     "Active" : {
 
     },
@@ -113,7 +116,19 @@
     "Add to the wishlist" : {
 
     },
+    "Add to the wishlist or the waitlist" : {
+
+    },
+    "Add to waitlist" : {
+
+    },
+    "Add to wishlist" : {
+
+    },
     "Address" : {
+
+    },
+    "Advisor %@" : {
 
     },
     "Agenda" : {
@@ -129,6 +144,12 @@
 
     },
     "All %lld notes" : {
+
+    },
+    "All %lld pieces" : {
+
+    },
+    "All %lld transactions" : {
 
     },
     "All my clients" : {
@@ -162,6 +183,9 @@
 
     },
     "Archived" : {
+
+    },
+    "Arrived" : {
 
     },
     "Ask the client to sign with their finger" : {
@@ -443,6 +467,42 @@
         }
       }
     },
+    "client.status.awaitingReply" : {
+      "comment" : "A client's status on their profile, its code from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Awaiting reply"
+          }
+        }
+      }
+    },
+    "client.status.new" : {
+      "comment" : "A client's status on their profile, its code from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        }
+      }
+    },
+    "client.status.recent" : {
+      "comment" : "A client's status on their profile, its code from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        }
+      }
+    },
     "Clients" : {
 
     },
@@ -617,6 +677,9 @@
     "LINE" : {
 
     },
+    "List" : {
+
+    },
     "Listening" : {
 
     },
@@ -674,10 +737,16 @@
     "No" : {
 
     },
+    "No %@" : {
+
+    },
     "No appointment" : {
 
     },
     "No appointment today" : {
+
+    },
+    "No client to show" : {
 
     },
     "No clients match these filters" : {
@@ -725,6 +794,9 @@
     "Paid" : {
 
     },
+    "Part of this profile couldn't be loaded. %@" : {
+
+    },
     "Partially paid" : {
 
     },
@@ -765,6 +837,9 @@
 
     },
     "Purchase" : {
+
+    },
+    "Purchases" : {
 
     },
     "Reading a sentence needs a connection" : {
@@ -864,6 +939,150 @@
     "Signature area" : {
 
     },
+    "size.kind.belt" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belt"
+          }
+        }
+      }
+    },
+    "size.kind.bottom" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom"
+          }
+        }
+      }
+    },
+    "size.kind.bracelet" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bracelet"
+          }
+        }
+      }
+    },
+    "size.kind.clothing" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clothing"
+          }
+        }
+      }
+    },
+    "size.kind.dress" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dress"
+          }
+        }
+      }
+    },
+    "size.kind.glove" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glove"
+          }
+        }
+      }
+    },
+    "size.kind.hat" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat"
+          }
+        }
+      }
+    },
+    "size.kind.height" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height"
+          }
+        }
+      }
+    },
+    "size.kind.outerwear" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outerwear"
+          }
+        }
+      }
+    },
+    "size.kind.ring" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring"
+          }
+        }
+      }
+    },
+    "size.kind.shoe" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shoe"
+          }
+        }
+      }
+    },
+    "size.kind.top" : {
+      "comment" : "What a client's size measures, on their profile; its key from the server.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top"
+          }
+        }
+      }
+    },
     "Something went wrong. Please try again." : {
 
     },
@@ -933,7 +1152,16 @@
     "Tolby is working it out" : {
 
     },
+    "Tolby is writing" : {
+
+    },
+    "Tolby is writing the summary" : {
+
+    },
     "Tolby understood" : {
+
+    },
+    "Transactions" : {
 
     },
     "Try again" : {
@@ -975,13 +1203,25 @@
     "Waitlist" : {
 
     },
+    "Waitlist %lld" : {
+
+    },
+    "Wardrobe" : {
+
+    },
     "WeChat" : {
 
     },
     "What you typed will not be kept." : {
 
     },
+    "Wished for" : {
+
+    },
     "Wishlist" : {
+
+    },
+    "Wishlist %lld" : {
 
     },
     "Wishlist available" : {

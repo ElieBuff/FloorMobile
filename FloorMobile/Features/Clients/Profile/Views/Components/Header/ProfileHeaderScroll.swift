@@ -28,9 +28,13 @@ import SwiftUI
 /// view's insets: changing them while a finger scrolls stops the scroll
 /// (tried on iOS 27.2, 22/11).
 ///
+/// The name alone does not read the offset told here: it is moved as it is
+/// drawn (`visualEffect`), from its own place in the page at that moment
+/// (`nameShift`), so it never lags a frame behind the page under it.
+///
 /// A type rather than the page's own `@State`: six views read it — the page
 /// (`ClientProfileView`) and the name's landing place in its bar, the name
-/// (`ProfileHeaderName`, in the page and over it), the lines under the name
+/// (`ProfileHeaderName`), the lines under the name
 /// (`ProfileIdentitySection`), the actions (`ProfileActionsSection`) and the
 /// veil (`ProfileHeaderVeil`) — and, held by the page, every change of the
 /// scroll would draw the whole page again. Here each value is stored, and
@@ -52,7 +56,7 @@ final class ProfileHeaderScroll {
     /// The page's content as a space to measure in: set on the page's stack
     /// past its side margins (`ClientProfileView`), so a frame measured in it
     /// stays put as the page scrolls, and its x is the screen's. Read from
-    /// the `Sendable` closure of `onGeometryChange` (`ProfileHeaderName`):
+    /// the `Sendable` closure of `visualEffect` (`ProfileHeaderName`):
     /// computed and `nonisolated`, as `NamedCoordinateSpace` is not
     /// `Sendable` and cannot be a stored one.
     nonisolated static var contentSpace: NamedCoordinateSpace { .named("ProfileHeaderScroll.content") }
@@ -61,33 +65,16 @@ final class ProfileHeaderScroll {
     /// under it, the space around them: the scroll that brings the actions
     /// to the bar, and the name's whole journey; 0 until it is measured.
     private(set) var identityHeight: CGFloat = 0
-    /// The name's frame in the page's content (`contentSpace`), where it
-    /// stands at rest; empty until it is measured.
-    private(set) var restNameFrame: CGRect = .zero
     /// The frame of the name's place in the bar, in the window: where iOS
     /// puts a title, after the back button, in the middle of the bar's
     /// height; empty until it is measured.
     private(set) var landingFrame: CGRect = .zero
-    /// Where the layer the name travels in starts, in the window. Often
-    /// (0, 0) for real — the layer covers the screen —, so it never says
-    /// whether it was measured.
-    private(set) var overlayOrigin: CGPoint = .zero
     /// The height of the status bar and the navigation bar: the bar's veil
     /// covers them, and the content starts below them at rest.
     var barsHeight: CGFloat = 0
     /// The page's size between the bars.
     var visibleSize: CGSize = .zero
 
-    /// From 0, the name in its place in the page, to 1, in the bar — as the
-    /// actions reach the bar.
-    private(set) var nameProgress: CGFloat = 0
-    /// How far the page is pulled down past its top: the name goes down with
-    /// it.
-    private(set) var namePull: CGFloat = 0
-    /// Whether the name is drawn travelling over the page rather than in it:
-    /// once both its places are measured. Until then the page's own name
-    /// shows, so a page never opens with no name, nor with two.
-    private(set) var nameTravels = false
     /// From 0, the lines under the name whole, to 1, gone.
     private(set) var linesFade: CGFloat = 0
     /// From 0, no veil behind the bar, to 1, the veil in place.
@@ -116,25 +103,11 @@ final class ProfileHeaderScroll {
         update()
     }
 
-    /// Takes the name's frame in the page's content, measured on screen.
-    func measure(restNameFrame: CGRect) {
-        guard restNameFrame != self.restNameFrame else { return }
-        self.restNameFrame = restNameFrame
-        update()
-    }
-
     /// Takes the frame of the name's place in the bar, measured on screen.
+    /// It sets no value: the name reads it as it is drawn (`nameShift`).
     func measure(landingFrame: CGRect) {
         guard landingFrame != self.landingFrame else { return }
         self.landingFrame = landingFrame
-        update()
-    }
-
-    /// Takes where the name's layer starts, measured on screen. It sets no
-    /// value: the name reads it as it is placed (`namePlacement(endScale:)`).
-    func measure(overlayOrigin: CGPoint) {
-        guard overlayOrigin != self.overlayOrigin else { return }
-        self.overlayOrigin = overlayOrigin
     }
 
     /// Takes the distance the page has scrolled from rest.
@@ -143,24 +116,11 @@ final class ProfileHeaderScroll {
         update()
     }
 
-    /// Where the travelling name stands now, in its layer: its top-leading
-    /// corner and its scale, for a name that arrives at `endScale` of its
-    /// size in the page.
-    func namePlacement(endScale: CGFloat) -> (origin: CGPoint, scale: CGFloat) {
-        Self.namePlacement(
-            progress: nameProgress, pull: namePull, restNameFrame: restNameFrame, barsHeight: barsHeight,
-            landingFrame: landingFrame, overlayOrigin: overlayOrigin, endScale: endScale
-        )
-    }
-
     /// Works the values out again, and writes those that changed: an
     /// `@Observable` tells its readers of every write, even of the same
     /// value.
     private func update() {
         let nameProgress = Self.nameProgress(offset: offset, identityHeight: identityHeight)
-        write(\.nameProgress, nameProgress)
-        write(\.namePull, max(-offset, 0))
-        write(\.nameTravels, Self.nameTravels(restNameFrame: restNameFrame, landingFrame: landingFrame))
         write(\.linesFade, Self.linesFade(nameProgress: nameProgress))
         write(\.veilProgress, Self.veilProgress(offset: offset, identityHeight: identityHeight))
         write(\.veilFade, Self.veilFade(offset: offset, identityHeight: identityHeight))
@@ -180,14 +140,6 @@ final class ProfileHeaderScroll {
     nonisolated static func nameProgress(offset: CGFloat, identityHeight: CGFloat) -> CGFloat {
         guard identityHeight > 0 else { return 0 }
         return unit(offset / identityHeight)
-    }
-
-    /// Whether the name can travel: its place in the page measured, and its
-    /// place in the bar too. The bar's place is a width with no height of
-    /// its own — its middle is the bar's either way —, so only its width
-    /// says it was measured.
-    nonisolated static func nameTravels(restNameFrame: CGRect, landingFrame: CGRect) -> Bool {
-        !restNameFrame.isEmpty && landingFrame.width > 0
     }
 
     /// How far the lines under the name have faded: over the first half of
@@ -229,32 +181,33 @@ final class ProfileHeaderScroll {
         identityHeight > 0 ? identityHeight + actionsTravel : 0
     }
 
-    /// Where the travelling name stands, in its layer: its top-leading
-    /// corner and its scale.
+    /// How far the name is moved from where the page lays it out, and its
+    /// scale from its top-leading corner: what it is drawn with
+    /// (`ProfileHeaderName`).
     ///
-    /// Takes the measures as they are kept and brings them into the layer
-    /// itself — the place in the page is in the content, which starts below
-    /// the bars at rest; the place in the bar is in the window; the layer
-    /// starts at `overlayOrigin` —, so no view works out a position. At
-    /// `progress` 0 the name stands where the page has it, at 1 its left edge
-    /// is the bar place's and its middle the bar's, `endScale` of its size;
-    /// in between, a straight line, its scale at the same pace. Pulled down,
-    /// it goes down `pull` with the page.
-    nonisolated static func namePlacement(
-        progress: CGFloat, pull: CGFloat, restNameFrame: CGRect, barsHeight: CGFloat,
-        landingFrame: CGRect, overlayOrigin: CGPoint, endScale: CGFloat
-    ) -> (origin: CGPoint, scale: CGFloat) {
-        let progress = unit(progress)
-        let rest = CGPoint(
-            x: restNameFrame.minX - overlayOrigin.x,
-            y: barsHeight + restNameFrame.minY - overlayOrigin.y
-        )
-        let end = CGPoint(
-            x: landingFrame.minX - overlayOrigin.x,
-            y: landingFrame.midY - restNameFrame.height * endScale / 2 - overlayOrigin.y
+    /// `scrolled` is how far the page has gone up, read from the name's own
+    /// place as it is drawn; `nameFrame`, where the page lays the name out in
+    /// its content (`contentSpace`, whose x is the screen's), which starts
+    /// below the bars at rest; `landingFrame`, the bar's place, in the
+    /// window. Over the name's journey (`nameProgress`) it goes in a straight
+    /// line from its place at rest to the bar's — its left edge the place's,
+    /// its middle the bar's, `endScale` of its size —, its scale at the same
+    /// pace, and the page's own scroll made up for, so it stays in the bar
+    /// past its journey. Pulled down, it goes down with the page. Not moved
+    /// while the header or the bar's place is not measured: it stays the
+    /// page's.
+    nonisolated static func nameShift(
+        scrolled: CGFloat, identityHeight: CGFloat, nameFrame: CGRect, barsHeight: CGFloat,
+        landingFrame: CGRect, endScale: CGFloat
+    ) -> (offset: CGSize, scale: CGFloat) {
+        guard identityHeight > 0, landingFrame.width > 0 else { return (.zero, 1) }
+        let progress = nameProgress(offset: scrolled, identityHeight: identityHeight)
+        let journey = CGSize(
+            width: landingFrame.minX - nameFrame.minX,
+            height: landingFrame.midY - nameFrame.height * endScale / 2 - (barsHeight + nameFrame.minY)
         )
         return (
-            CGPoint(x: rest.x + (end.x - rest.x) * progress, y: rest.y + (end.y - rest.y) * progress + pull),
+            CGSize(width: journey.width * progress, height: max(scrolled, 0) + journey.height * progress),
             1 + (endScale - 1) * progress
         )
     }

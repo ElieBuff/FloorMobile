@@ -196,14 +196,6 @@ private struct ClientFiltersProcessingCard: View {
     private static let skeletonPillHeight: CGFloat = 34
     private static let skeletonLineHeight: CGFloat = 8
     private static let skeletonLineShare: CGFloat = 0.58
-    /// The skeleton's reflection, the mockup's: it crosses each shape every
-    /// `reflectionPeriod`, a shape `reflectionDelay` after the one before.
-    private static let reflectionPeriod: TimeInterval = 1.2
-    private static let reflectionDelay: TimeInterval = 0.15
-    /// The title's dots, the mockup's: each lights up every `dotsPeriod`,
-    /// `dotsDelay` after the one before.
-    private static let dotsPeriod: TimeInterval = 1.2
-    private static let dotsDelay: TimeInterval = 0.2
 
     var body: some View {
         if draft.hasPendingText {
@@ -231,14 +223,13 @@ private struct ClientFiltersProcessingCard: View {
     // MARK: - Working
 
     /// "Tolby is working it out…": the pebble, the words in Tolby's violet and
-    /// their three dots lighting up in turn, then the skeleton of what is to
-    /// come. One element for VoiceOver, which reads the words.
+    /// their three dots lighting up in turn (`IntelligenceWorkingText`), then
+    /// the skeleton of what is to come. One element for VoiceOver, which
+    /// reads the words.
     private var working: some View {
         VStack(alignment: .leading, spacing: 12) {
             IntelligenceLabel {
-                TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isMotionPaused)) { context in
-                    Text(workingWords(at: context.date))
-                }
+                IntelligenceWorkingText(String(localized: "Tolby is working it out"))
             }
             skeleton
         }
@@ -246,64 +237,29 @@ private struct ClientFiltersProcessingCard: View {
         .accessibilityLabel(String(localized: "Tolby is working it out"))
     }
 
-    /// The words and their three dots at `date`, in one text, as the mockup
-    /// writes them: three full stops in the words' own font, so they sit on
-    /// the baseline, as far apart as the font sets them. Not the `ellipsis`
-    /// symbol a language's download wears (`LanguageDownloadView`): its dots
-    /// sit at mid-height, closer together. Each dot in its own opacity
-    /// (`dotOpacity`); at rest — Reduce Motion, the background — all three
-    /// are lit.
-    private func workingWords(at date: Date) -> AttributedString {
-        var words = AttributedString(String(localized: "Tolby is working it out"))
-        words.foregroundColor = Color(.Pebble.deep)
-        for index in 0..<3 {
-            var dot = AttributedString(".")
-            dot.foregroundColor = Color(.Pebble.deep)
-                .opacity(isMotionPaused ? 1 : Self.dotOpacity(index, at: date))
-            words += dot
-        }
-        return words
-    }
-
-    /// How lit the dot `index` is at `date`, the mockup's loop: faint for the
-    /// first fifth, up to full by the half, back to faint by the end, eased
-    /// in and out — each dot `dotsDelay` after the one before.
-    private static func dotOpacity(_ index: Int, at date: Date) -> Double {
-        let elapsed = date.timeIntervalSinceReferenceDate - dotsDelay * Double(index)
-        let progress = elapsed.truncatingRemainder(dividingBy: dotsPeriod) / dotsPeriod
-        switch progress {
-        case ..<0.2: return 0.2
-        case ..<0.5: return 0.2 + 0.8 * eased((progress - 0.2) / 0.3)
-        default: return 1 - 0.8 * eased((progress - 0.5) / 0.5)
-        }
-    }
-
-    /// `linear`, from 0 to 1, eased in and out.
-    private static func eased(_ linear: Double) -> Double {
-        (1 - cos(linear * .pi)) / 2
-    }
-
     /// The skeleton, at the mockup's sizes: two pills to come, then a line,
-    /// each in a pale violet its own reflection crosses (`skeletonFill`), one
-    /// shape after the other. Not `SkeletonLines`, the app's grey bars at
-    /// rest: these stand for Tolby's pills, in its violet.
-    ///
-    /// Read off absolute time and stopped — the shapes then stay pale — under
-    /// Reduce Motion and in the background, as the app's other ambient
-    /// motions (`SpecularSweep`).
+    /// each in a pale violet its own reflection crosses
+    /// (`IntelligenceReveal.loopingReflection`), one shape after the other.
+    /// Not `SkeletonLines`, the app's grey bars at rest: these stand for
+    /// Tolby's pills, in its violet. Stopped — the shapes then stay pale —
+    /// under Reduce Motion and in the background.
     private var skeleton: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: isMotionPaused)) { context in
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
                     ForEach(Array(Self.skeletonPillWidths.enumerated()), id: \.offset) { index, width in
                         Capsule()
-                            .fill(skeletonFill(ofShape: index, at: context.date))
+                            .fill(IntelligenceReveal.loopingReflection(
+                                ofShape: index, at: context.date, paused: isMotionPaused
+                            ))
                             .frame(width: width, height: Self.skeletonPillHeight)
                     }
                 }
                 GeometryReader { proxy in
                     Capsule()
-                        .fill(skeletonFill(ofShape: Self.skeletonPillWidths.count, at: context.date))
+                        .fill(IntelligenceReveal.loopingReflection(
+                            ofShape: Self.skeletonPillWidths.count, at: context.date, paused: isMotionPaused
+                        ))
                         .frame(width: proxy.size.width * Self.skeletonLineShare)
                 }
                 .frame(height: Self.skeletonLineHeight)
@@ -311,31 +267,10 @@ private struct ClientFiltersProcessingCard: View {
         }
     }
 
-    /// Whether the card's motions rest — the dots and the reflection: when
-    /// motion would be unwelcome (Reduce Motion) or unseen (app in the
-    /// background).
+    /// Whether the skeleton's reflection rests: when motion would be
+    /// unwelcome (Reduce Motion) or unseen (app in the background).
     private var isMotionPaused: Bool {
         reduceMotion || scenePhase != .active
-    }
-
-    /// What fills the skeleton's shape `index` at `date`: the design system's
-    /// reflection (`IntelligenceReveal.reflection`, which a text Tolby wrote
-    /// comes in under too), crossing the shape once every `reflectionPeriod`
-    /// — its geometry leaves the shape pale for almost half the loop. At
-    /// rest, it stays before the shape's edge: pale all over.
-    ///
-    /// `Pebble.mid` at 12 % and at 40 %: on a light ground, what the mockup's
-    /// two violets give (`#5B3DF5` at 12 %, `#8E78FA` at 50 %), without a
-    /// colour of their own. Decision of 17/11, on screen: one reflection as
-    /// wide as the whole skeleton, laid over the pale, lit each pill whole,
-    /// and far more violet than the mockup.
-    private func skeletonFill(ofShape index: Int, at date: Date) -> LinearGradient {
-        var progress = 0.0
-        if !isMotionPaused {
-            let elapsed = date.timeIntervalSinceReferenceDate - Self.reflectionDelay * Double(index)
-            progress = elapsed.truncatingRemainder(dividingBy: Self.reflectionPeriod) / Self.reflectionPeriod
-        }
-        return IntelligenceReveal.reflection(at: progress, pale: 0.12, bright: 0.4)
     }
 
     // MARK: - Understood

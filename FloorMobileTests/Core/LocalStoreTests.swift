@@ -24,8 +24,8 @@ struct LocalStoreTests {
     /// next session. `wipedRowCount` below turns that into a failing test.
     private func seededContext() throws -> ModelContext {
         let container = try ModelContainer(
-            for: AIAction.self, AgendaEvent.self, AgendaTask.self, ClientFilter.self, ClientSegment.self,
-            ClientSort.self, EnumValue.self,
+            for: AIAction.self, AgendaEvent.self, AgendaTask.self, ClientFilter.self,
+            ClientSort.self, FieldValue.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = ModelContext(container)
@@ -39,9 +39,8 @@ struct LocalStoreTests {
                                   title: "t", startDate: epoch,
                                   createdAt: epoch, updatedAt: epoch))
         context.insert(ClientFilter(id: "f", titleKey: "client.filter.f", selectionRaw: "SINGLE", rank: 0, values: []))
-        context.insert(ClientSegment(code: "VIC", backgroundColorHex: "#14545F", textColorHex: "#ffffff", rank: 0))
         context.insert(ClientSort(value: "name", labelKey: "client.sort.name", directionRaw: "asc", isDefault: true, rank: 0))
-        context.insert(EnumValue(entityName: "task", field: "reason", value: "CALL", rank: 0))
+        context.insert(FieldValue(entityName: "task", field: "reason", value: "CALL", rank: 0))
         try context.save()
         return context
     }
@@ -52,9 +51,8 @@ struct LocalStoreTests {
             + context.fetchCount(FetchDescriptor<AgendaEvent>())
             + context.fetchCount(FetchDescriptor<AgendaTask>())
             + context.fetchCount(FetchDescriptor<ClientFilter>())
-            + context.fetchCount(FetchDescriptor<ClientSegment>())
             + context.fetchCount(FetchDescriptor<ClientSort>())
-            + context.fetchCount(FetchDescriptor<EnumValue>())
+            + context.fetchCount(FetchDescriptor<FieldValue>())
     }
 
     @Test("Same tenant keeps the store and the marker")
@@ -64,7 +62,7 @@ struct LocalStoreTests {
 
         try makeStore(tenant: tenant).enforceTenant("org-1", context: context)
 
-        #expect(try remainingRowCount(in: context) == 7)
+        #expect(try remainingRowCount(in: context) == 6)
         #expect(tenant.get() == "org-1")
     }
 
@@ -101,9 +99,9 @@ struct LocalStoreTests {
         // The regression this guards against: `container.deleteAllData()` used
         // to reset the store under every live context, and the startup sync
         // aborted the process on its first write afterwards.
-        context.insert(EnumValue(entityName: "task", field: "reason", value: "AFTER", rank: 0))
+        context.insert(FieldValue(entityName: "task", field: "reason", value: "AFTER", rank: 0))
         try context.save()
 
-        #expect(try context.fetch(FetchDescriptor<EnumValue>()).map(\.value) == ["AFTER"])
+        #expect(try context.fetch(FetchDescriptor<FieldValue>()).map(\.value) == ["AFTER"])
     }
 }

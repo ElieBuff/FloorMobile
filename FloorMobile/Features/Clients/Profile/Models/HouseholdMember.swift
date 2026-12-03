@@ -21,7 +21,7 @@ nonisolated struct HouseholdMember: Identifiable, Sendable, Equatable {
     /// Who they are to the client — `wife`, `husband`, `partner`, `daughter`,
     /// `son`, `mother`, `father`, `sister`, `brother`, `friend`, `other`
     /// today —, kept as the server writes it; the values an associate can
-    /// pick come from `GET setup` (`EnumValue`, `household.relation`).
+    /// pick come from `GET setup` (`FieldValue`, `household.relation`).
     let relation: String
     /// `nil` for a member named by their relation alone ("her daughter").
     let firstName: String?

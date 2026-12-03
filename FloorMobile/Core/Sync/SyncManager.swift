@@ -116,7 +116,7 @@ final class SyncManager {
     /// its vocabulary alone: a tenant may have no filter, never an empty
     /// vocabulary.
     private func hasUsableCache(in context: ModelContext) -> Bool {
-        let vocabulary = (try? context.fetchCount(FetchDescriptor<EnumValue>())) ?? 0
+        let vocabulary = (try? context.fetchCount(FetchDescriptor<FieldValue>())) ?? 0
         return vocabulary > 0
     }
 }

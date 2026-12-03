@@ -19,13 +19,12 @@ struct ProfileHeaderScrollTests {
     /// The header above the actions.
     private static let identityHeight: CGFloat = 140
     /// The name in the page's content, 20 pt from the screen's edge, 16 pt
-    /// under the content's top; its place in the bar, in the window; the
-    /// bars' height; and a layer that starts 10 pt down the window, so a
-    /// measure left in the wrong space shows.
-    private static let restNameFrame = CGRect(x: 20, y: 16, width: 353, height: 50)
+    /// under the content's top — 132 pt down the window at rest, under the
+    /// bars; its place in the bar, in the window, its middle 84 pt down; the
+    /// bars' height.
+    private static let nameFrame = CGRect(x: 20, y: 16, width: 353, height: 50)
     private static let landingFrame = CGRect(x: 64, y: 62, width: 194, height: 44)
     private static let barsHeight: CGFloat = 116
-    private static let overlayOrigin = CGPoint(x: 0, y: 10)
     private static let endScale: CGFloat = 0.5
 
     // MARK: - The name's journey
@@ -45,17 +44,6 @@ struct ProfileHeaderScrollTests {
         #expect(ProfileHeaderScroll.nameProgress(offset: 300, identityHeight: 0) == 0)
     }
 
-    @Test("The name travels once both its places are measured, wherever its layer starts")
-    func nameTravelsOnceBothPlacesAreMeasured() {
-        #expect(!ProfileHeaderScroll.nameTravels(restNameFrame: .zero, landingFrame: Self.landingFrame))
-        #expect(!ProfileHeaderScroll.nameTravels(restNameFrame: Self.restNameFrame, landingFrame: .zero))
-        #expect(ProfileHeaderScroll.nameTravels(restNameFrame: Self.restNameFrame, landingFrame: Self.landingFrame))
-        // The bar's place may have no height of its own: its width says it
-        // was measured.
-        let flatLanding = CGRect(x: 64, y: 84, width: 194, height: 0)
-        #expect(ProfileHeaderScroll.nameTravels(restNameFrame: Self.restNameFrame, landingFrame: flatLanding))
-    }
-
     @Test("The lines under the name fade over the first half of its journey")
     func linesFadeOverTheFirstHalf() {
         #expect(ProfileHeaderScroll.linesFade(nameProgress: 0) == 0)
@@ -64,39 +52,72 @@ struct ProfileHeaderScrollTests {
         #expect(ProfileHeaderScroll.linesFade(nameProgress: 1) == 1)
     }
 
-    // MARK: - Where the name stands
+    // MARK: - Where the name is drawn
 
-    @Test("At rest, the name stands where the page has it, whole")
+    @Test("At rest, the name is drawn where the page has it, whole")
     func nameAtRestStandsInThePage() {
-        let placement = Self.placement(progress: 0)
-        // The content starts under the bars; the layer, 10 pt down.
-        #expect(placement.origin == CGPoint(x: 20, y: 116 + 16 - 10))
-        #expect(placement.scale == 1)
+        let shift = Self.shift(scrolled: 0)
+        #expect(shift.offset == .zero)
+        #expect(shift.scale == 1)
     }
 
     @Test("At the end, the name starts where the bar's place does, its middle on the bar's")
     func nameAtTheEndStandsInTheBar() {
-        let placement = Self.placement(progress: 1)
-        // Its middle — 25 pt down a 50 pt name at half its size — on the
-        // bar place's, 84 in the window, 74 in the layer.
-        #expect(placement.origin == CGPoint(x: 64, y: 84 - 12.5 - 10))
-        #expect(placement.scale == 0.5)
+        let shift = Self.shift(scrolled: 140)
+        // Laid out 132 − 140 = −8 pt down the window; drawn with its middle
+        // — 12.5 pt down a 50 pt name at half its size — on the bar's, 84:
+        // 71.5 pt down, and 64 − 20 pt to the right.
+        #expect(shift.offset == CGSize(width: 44, height: 71.5 + 8))
+        #expect(shift.scale == 0.5)
     }
 
     @Test("Halfway, the name stands halfway: a straight line, its scale at the same pace")
     func nameHalfwayStandsHalfway() {
-        let start = Self.placement(progress: 0).origin
-        let end = Self.placement(progress: 1).origin
-        let placement = Self.placement(progress: 0.5)
-        #expect(placement.origin == CGPoint(x: (start.x + end.x) / 2, y: (start.y + end.y) / 2))
-        #expect(placement.scale == 0.75)
+        let shift = Self.shift(scrolled: 70)
+        // Drawn halfway between 132 and 71.5 down the window, laid out at 62.
+        #expect(shift.offset == CGSize(width: 22, height: (132 + 71.5) / 2 - 62))
+        #expect(shift.scale == 0.75)
+    }
+
+    @Test("Past its journey, the name stays in the bar as the page goes on")
+    func nameStaysInTheBar() {
+        let shift = Self.shift(scrolled: 600)
+        // Laid out at 132 − 600; drawn at 71.5 still.
+        #expect(shift.offset == CGSize(width: 44, height: 71.5 - (132 - 600)))
+        #expect(shift.scale == 0.5)
     }
 
     @Test("Pulled down, the name goes down with the page")
     func pulledNameGoesDown() {
-        let rest = Self.placement(progress: 0).origin
-        let pulled = Self.placement(progress: 0, pull: 30).origin
-        #expect(pulled == CGPoint(x: rest.x, y: rest.y + 30))
+        let shift = Self.shift(scrolled: -30)
+        #expect(shift.offset == .zero)
+        #expect(shift.scale == 1)
+    }
+
+    @Test("Until the header and the bar's place are measured, the name stays the page's")
+    func unmeasuredNameStaysInThePage() {
+        let noHeader = ProfileHeaderScroll.nameShift(
+            scrolled: 70, identityHeight: 0, nameFrame: Self.nameFrame, barsHeight: Self.barsHeight,
+            landingFrame: Self.landingFrame, endScale: Self.endScale
+        )
+        #expect(noHeader.offset == .zero)
+        #expect(noHeader.scale == 1)
+        let noLanding = ProfileHeaderScroll.nameShift(
+            scrolled: 70, identityHeight: Self.identityHeight, nameFrame: Self.nameFrame, barsHeight: Self.barsHeight,
+            landingFrame: .zero, endScale: Self.endScale
+        )
+        #expect(noLanding.offset == .zero)
+        #expect(noLanding.scale == 1)
+    }
+
+    @Test("The bar's place may have no height of its own: its width says it was measured")
+    func flatLandingIsMeasured() {
+        let flatLanding = CGRect(x: 64, y: 84, width: 194, height: 0)
+        let shift = ProfileHeaderScroll.nameShift(
+            scrolled: 140, identityHeight: Self.identityHeight, nameFrame: Self.nameFrame, barsHeight: Self.barsHeight,
+            landingFrame: flatLanding, endScale: Self.endScale
+        )
+        #expect(shift.offset == Self.shift(scrolled: 140).offset)
     }
 
     // MARK: - The veil
@@ -190,17 +211,14 @@ struct ProfileHeaderScrollTests {
     @Test("Scrolling sets the values from the measures")
     func scrollingSetsTheValues() {
         let scroll = Self.measuredScroll()
-        #expect(scroll.nameTravels)
 
         scroll.scrolled(to: 35)
-        #expect(scroll.nameProgress == 0.25)
         #expect(scroll.linesFade == 0.5)
         #expect(scroll.veilProgress == 0)
         #expect(scroll.veilFade == 24)
         #expect(scroll.actionsProgress == 0)
 
         scroll.scrolled(to: 152)
-        #expect(scroll.nameProgress == 1)
         #expect(scroll.linesFade == 1)
         #expect(scroll.veilProgress == 1)
         #expect(scroll.veilFade == 0)
@@ -208,82 +226,55 @@ struct ProfileHeaderScrollTests {
         #expect(scroll.headerEnd == 164)
 
         scroll.scrolled(to: -30)
-        #expect(scroll.nameProgress == 0)
-        #expect(scroll.namePull == 30)
+        #expect(scroll.linesFade == 0)
+        #expect(scroll.veilProgress == 0)
     }
 
     @Test("A measure that comes while the page is scrolled sets the values at once")
     func lateMeasureSetsTheValues() {
         let scroll = ProfileHeaderScroll()
         scroll.scrolled(to: 152)
-        #expect(scroll.nameProgress == 0)
+        #expect(scroll.linesFade == 0)
         #expect(scroll.actionsProgress == 0)
 
         scroll.measure(identityHeight: Self.identityHeight)
 
-        #expect(scroll.nameProgress == 1)
+        #expect(scroll.linesFade == 1)
         #expect(scroll.actionsProgress == 0.5)
-    }
-
-    @Test("The name travels once the second of its places is measured")
-    func nameTravelsOnceTheSecondPlaceComes() {
-        let scroll = ProfileHeaderScroll()
-        scroll.measure(restNameFrame: Self.restNameFrame)
-        #expect(!scroll.nameTravels)
-
-        scroll.measure(landingFrame: Self.landingFrame)
-        #expect(scroll.nameTravels)
     }
 
     @Test("A value that does not change is not written again: its readers are not drawn for nothing")
     func unchangedValueIsNotWritten() {
         let scroll = Self.measuredScroll()
-        // The name in the bar.
+        // The lines gone.
         scroll.scrolled(to: 300)
 
         let told = Mutex(false)
         withObservationTracking {
-            _ = scroll.nameProgress
+            _ = scroll.linesFade
         } onChange: {
             told.withLock { $0 = true }
         }
-        // Further down, the name stays as it is.
+        // Further down, they stay gone.
         scroll.scrolled(to: 400)
         #expect(!told.withLock { $0 })
 
-        // Back into its journey, it changes.
-        scroll.scrolled(to: 70)
+        // Back where they fade, they change.
+        scroll.scrolled(to: 20)
         #expect(told.withLock { $0 })
-    }
-
-    @Test("A scroll that never pulls the page down never writes the pull")
-    func pullIsNotWrittenWhileScrolling() {
-        let scroll = Self.measuredScroll()
-
-        let told = Mutex(false)
-        withObservationTracking {
-            _ = scroll.namePull
-        } onChange: {
-            told.withLock { $0 = true }
-        }
-        for offset: CGFloat in [10, 70, 200] {
-            scroll.scrolled(to: offset)
-        }
-        #expect(!told.withLock { $0 })
     }
 
     private static func measuredScroll() -> ProfileHeaderScroll {
         let scroll = ProfileHeaderScroll()
         scroll.measure(identityHeight: identityHeight)
-        scroll.measure(restNameFrame: restNameFrame)
         scroll.measure(landingFrame: landingFrame)
         return scroll
     }
 
-    private static func placement(progress: CGFloat, pull: CGFloat = 0) -> (origin: CGPoint, scale: CGFloat) {
-        ProfileHeaderScroll.namePlacement(
-            progress: progress, pull: pull, restNameFrame: restNameFrame, barsHeight: barsHeight,
-            landingFrame: landingFrame, overlayOrigin: overlayOrigin, endScale: endScale
+    private static func shift(scrolled: CGFloat) -> (offset: CGSize, scale: CGFloat) {
+        ProfileHeaderScroll.nameShift(
+            scrolled: scrolled, identityHeight: identityHeight, nameFrame: nameFrame, barsHeight: barsHeight,
+            landingFrame: landingFrame, endScale: endScale
         )
     }
 }

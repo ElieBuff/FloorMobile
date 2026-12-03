@@ -1,5 +1,5 @@
 //
-//  EnumValueKeyTests.swift
+//  FieldValueKeyTests.swift
 //  FloorMobileTests
 //
 
@@ -17,10 +17,10 @@ import Testing
 /// stopped publishing. Good behaviour at runtime, and exactly the kind of quiet
 /// a test has to break.
 @Suite("Vocabulary keys")
-struct EnumValueKeyTests {
+struct FieldValueKeyTests {
 
     /// Every key the agenda declares, with the name it goes by in prose.
-    private static let declared: [(name: String, key: EnumValue.Key)] = [
+    private static let declared: [(name: String, key: FieldValue.Key)] = [
         ("taskReason", .taskReason),
         ("eventReason", .eventReason),
         ("taskStatus", .taskStatus),
@@ -57,22 +57,22 @@ struct EnumValueKeyTests {
 
     @Test("Each key stays on its own entity, so the two vocabularies never merge")
     func keysAreScopedToTheirEntity() {
-        #expect(EnumValue.Key.taskReason.entityName == "task")
-        #expect(EnumValue.Key.eventReason.entityName == "event")
-        #expect(EnumValue.Key.taskReason.field == EnumValue.Key.eventReason.field)
+        #expect(FieldValue.Key.taskReason.entityName == "task")
+        #expect(FieldValue.Key.eventReason.entityName == "event")
+        #expect(FieldValue.Key.taskReason.field == FieldValue.Key.eventReason.field)
         // Same field name, different entity — the pair is what identifies a
         // vocabulary, never the field alone.
-        #expect(EnumValue.Key.taskReason != EnumValue.Key.eventReason)
+        #expect(FieldValue.Key.taskReason != FieldValue.Key.eventReason)
     }
 
     @Test("The values behind each key are ones this build can name")
     func publishedValuesResolveToLocalEnums() throws {
         let payload = try Self.payload()
 
-        func options(_ key: EnumValue.Key) -> [EnumValue] {
+        func options(_ key: FieldValue.Key) -> [FieldValue] {
             EnumsDTO.rows(from: payload)
                 .filter { $0.entityName == key.entityName && $0.field == key.field }
-                .map(EnumValue.init(dto:))
+                .map(FieldValue.init(dto:))
         }
 
         // `resolved` drops what it cannot name and falls back when it can name

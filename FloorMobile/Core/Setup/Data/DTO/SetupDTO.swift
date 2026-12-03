@@ -40,12 +40,8 @@ nonisolated enum SetupDTO {
         }
     }
 
-    /// The Clients feature's configuration: the filters, sorts and segments
-    /// the brand sets up for its lists. The block also carries `statuses`, the
-    /// statuses the brand shows (`new`, `recent`, `awaitingReply`) with their
-    /// badge's colours, as `segments` has — empty while the brand has set
-    /// none (the dev tenant so far): not read until a screen shows a
-    /// client's status.
+    /// The Clients feature's configuration: the filters, sorts, segments and
+    /// statuses the brand sets up for its lists.
     struct ClientConfiguration: Decodable, Sendable {
         /// The tenant's "My Clients" filters, in the order the screen shows
         /// them.
@@ -53,6 +49,23 @@ nonisolated enum SetupDTO {
         /// The tenant's "My Clients" sorts, each with its position.
         var sorts: [ClientSortDTO.Response]
         /// The brand's segments, in its order, each with its tag's colours.
-        var segments: [ClientSegmentDTO.Response]
+        var segments: [ReferenceValueDTO.Response]
+        /// The statuses the brand shows (`new`, `recent`, `awaitingReply`),
+        /// in its order, each with its badge's colours — empty while the
+        /// brand has set none (the dev tenant so far), and from a BFF that
+        /// does not send them yet: `setup` never fails for them.
+        var statuses: [ReferenceValueDTO.Response]
+
+        enum CodingKeys: String, CodingKey {
+            case filters, sorts, segments, statuses
+        }
+
+        init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            filters = try container.decode([ClientFilterDTO.Response].self, forKey: .filters)
+            sorts = try container.decode([ClientSortDTO.Response].self, forKey: .sorts)
+            segments = try container.decode([ReferenceValueDTO.Response].self, forKey: .segments)
+            statuses = try container.decodeIfPresent([ReferenceValueDTO.Response].self, forKey: .statuses) ?? []
+        }
     }
 }

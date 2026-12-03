@@ -18,7 +18,7 @@ import SwiftData
 /// sends its `ref` back in `client/search`'s `filters`. Tied to the tenant
 /// like everything stored: `LocalStore.erase` wipes it.
 ///
-/// Not `Syncable`, like `EnumValue`: the block lands whole, so
+/// Not `Syncable`, like `FieldValue`: the block lands whole, so
 /// `SetupService` saves the complete set at once.
 @Model
 nonisolated final class ClientFilter {
@@ -72,8 +72,8 @@ nonisolated extension ClientFilter {
     /// The list a filter's values are generated from, among those this app
     /// draws in their own way.
     nonisolated enum ValueField: String, Sendable {
-        /// The brand's segments (`ClientSegment`): each value's `label` is a
-        /// segment's code.
+        /// The brand's segments (`FieldValue.Key.clientSegment`): each
+        /// value's `label` is a segment's code.
         case segment = "client.segment"
     }
 

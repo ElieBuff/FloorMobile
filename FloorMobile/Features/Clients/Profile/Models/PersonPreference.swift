@@ -12,7 +12,7 @@ import Foundation
 /// Every value the server writes is kept as it came, in text: a value a later
 /// server adds passes as it is, and a screen that must react to one value
 /// tests that value, any other taking its default. The values an associate
-/// can pick come from `GET setup` (`EnumValue`, `preference.axis` and
+/// can pick come from `GET setup` (`FieldValue`, `preference.axis` and
 /// `preference.polarity`).
 nonisolated struct PersonPreference: Identifiable, Sendable, Equatable {
     /// What removing the taste takes.
@@ -32,4 +32,19 @@ nonisolated struct PersonPreference: Identifiable, Sendable, Equatable {
     /// Who wrote it: `manual`, an associate by hand, or `ai`, Tolby from the
     /// client's notes and messages.
     let origin: String
+}
+
+nonisolated extension PersonPreference {
+
+    // MARK: - Display
+
+    /// The taste on its tag: the sentence of an `other` one; else its value,
+    /// its first letter in capitals — "Camel" —, "No polyester" for one the
+    /// person dislikes. `nil` with neither a sentence nor a value: nothing to
+    /// write.
+    var displayText: String? {
+        guard let value else { return text }
+        let word = value.prefix(1).uppercased() + value.dropFirst()
+        return polarity == "dislikes" ? String(localized: "No \(value)") : word
+    }
 }

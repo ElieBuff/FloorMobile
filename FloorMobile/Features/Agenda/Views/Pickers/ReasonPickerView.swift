@@ -26,16 +26,16 @@ import SwiftData
 struct ReasonPickerView: View {
     @Binding var selection: Reason?
 
-    @Query private var options: [EnumValue]
+    @Query private var options: [FieldValue]
     @Environment(\.dismiss) private var dismiss
 
     private var reasons: [Reason] {
         options.resolved(fallback: Reason.selectable)
     }
 
-    init(selection: Binding<Reason?>, key: EnumValue.Key) {
+    init(selection: Binding<Reason?>, key: FieldValue.Key) {
         _selection = selection
-        _options = Query(EnumValue.descriptor(for: key))
+        _options = Query(FieldValue.descriptor(for: key))
     }
 
     var body: some View {
@@ -71,7 +71,7 @@ struct ReasonPickerView: View {
     @Previewable @State var reason: Reason? = .followUp
 
     let container = try! ModelContainer(
-        for: EnumValue.self,
+        for: FieldValue.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     // Three of the six, out of alphabetical order, to show that the list and
@@ -79,7 +79,7 @@ struct ReasonPickerView: View {
     for row in EnumsDTO.rows(from: [
         "event": ["reason": ["VIP_EVENT", "BIRTHDAY", "FOLLOW_UP"]]
     ]) {
-        container.mainContext.insert(EnumValue(dto: row))
+        container.mainContext.insert(FieldValue(dto: row))
     }
 
     return NavigationStack {
@@ -97,6 +97,6 @@ struct ReasonPickerView: View {
     return NavigationStack {
         ReasonPickerView(selection: $reason, key: .taskReason)
     }
-    .modelContainer(for: EnumValue.self, inMemory: true)
+    .modelContainer(for: FieldValue.self, inMemory: true)
     .tint(Color(.Base.ink))
 }

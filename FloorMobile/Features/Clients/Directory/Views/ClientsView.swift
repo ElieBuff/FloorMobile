@@ -77,7 +77,7 @@ struct ClientsView: View {
     @State private var filteredTotal: Int?
     /// The brand's segments, as `GET setup` stored them on the device at
     /// launch — read here, never fetched: each row's tag takes its client's.
-    @Query(sort: \ClientSegment.rank) private var segments: [ClientSegment]
+    @Query(FieldValue.descriptor(for: .clientSegment)) private var segments: [FieldValue]
 
     @Environment(AppSession.self) private var session
     @Environment(AppServices.self) private var services
@@ -142,8 +142,8 @@ struct ClientsView: View {
             // in `MainTabView`, so a profile's edit reaches the list's rows.
             .navigationDestination(for: ClientsRoute.self) { route in
                 switch route {
-                case .profile(let id, let card):
-                    ClientProfileView(clientID: id, card: card) { saved in
+                case .profile(let id, let clientCard):
+                    ClientProfileView(clientID: id, clientCard: clientCard) { saved in
                         // Wherever the profile was opened from: the client
                         // may show in both.
                         pages.replace(saved)
@@ -317,8 +317,8 @@ struct ClientsView: View {
     /// brand's segment its client's `segment` names: the same code, as the
     /// server writes both.
     private func clientLink(_ client: ClientItem) -> some View {
-        NavigationLink(value: ClientsRoute.profile(id: client.id, card: client)) {
-            ClientRow(client: client, segment: ClientSegment.named(client.segment, in: segments))
+        NavigationLink(value: ClientsRoute.profile(id: client.id, clientCard: client)) {
+            ClientRow(client: client, segment: FieldValue.named(client.segment, in: segments))
         }
         // No chevron: the mockup's rows have none. Here, not in `.insetGroupedList()`,
         // whose forms keep theirs (`FormPushRow`).

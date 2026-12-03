@@ -30,8 +30,9 @@ struct SyncManagerTests {
         // The real setup's associate and store, handed on to the session.
         #expect(kept?.associate?.firstName == "Elie")
         #expect(kept?.store?.storeCode == "seed-store-01")
-        let options = try ModelContext(container).fetch(FetchDescriptor<EnumValue>())
-        let valueCount = try Fixture.enumsValueCount()
+        let options = try ModelContext(container).fetch(FetchDescriptor<FieldValue>())
+        // The vocabulary, and the fixture's four segments beside it.
+        let valueCount = try Fixture.enumsValueCount() + 4
         #expect(options.count == valueCount)
         #expect(try ModelContext(container).fetchCount(FetchDescriptor<ClientFilter>()) == 4)
         #expect(try ModelContext(container).fetchCount(FetchDescriptor<ClientSort>()) == 7)
@@ -65,7 +66,7 @@ struct SyncManagerTests {
     func warmFailureOpensOnCache() async throws {
         let container = try Self.inMemoryContainer()
         container.mainContext.insert(
-            EnumValue(entityName: "task", field: "reason", value: "CACHED", rank: 0)
+            FieldValue(entityName: "task", field: "reason", value: "CACHED", rank: 0)
         )
         try container.mainContext.save()
         // The vocabulary of an earlier run is all the launch needs to open.
@@ -81,7 +82,7 @@ struct SyncManagerTests {
 
         // Offline in the shop: the advisor keeps what the last sync brought.
         #expect(manager.state == .finished)
-        let values = try ModelContext(container).fetch(FetchDescriptor<EnumValue>()).map(\.value)
+        let values = try ModelContext(container).fetch(FetchDescriptor<FieldValue>()).map(\.value)
         #expect(values == ["CACHED"])
     }
 
@@ -93,7 +94,7 @@ struct SyncManagerTests {
     func tenantChangeWipesFirst() async throws {
         let container = try Self.inMemoryContainer()
         container.mainContext.insert(
-            EnumValue(entityName: "task", field: "reason", value: "OTHER_TENANT", rank: 0)
+            FieldValue(entityName: "task", field: "reason", value: "OTHER_TENANT", rank: 0)
         )
         try container.mainContext.save()
         let tenant = StoredValue<String>.inMemory("org-1")
@@ -108,7 +109,7 @@ struct SyncManagerTests {
         )
 
         // The previous tenant's rows are gone, replaced by the new sync only.
-        let values = try ModelContext(container).fetch(FetchDescriptor<EnumValue>()).map(\.value)
+        let values = try ModelContext(container).fetch(FetchDescriptor<FieldValue>()).map(\.value)
         #expect(!values.contains("OTHER_TENANT"))
         #expect(tenant.get() == "org-2")
     }
@@ -138,8 +139,8 @@ struct SyncManagerTests {
 
     private static func inMemoryContainer() throws -> ModelContainer {
         try ModelContainer(
-            for: AIAction.self, AgendaEvent.self, AgendaTask.self, ClientFilter.self, ClientSegment.self,
-            ClientSort.self, EnumValue.self,
+            for: AIAction.self, AgendaEvent.self, AgendaTask.self, ClientFilter.self,
+            ClientSort.self, FieldValue.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }

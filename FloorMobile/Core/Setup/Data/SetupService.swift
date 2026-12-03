@@ -7,8 +7,8 @@ import Foundation
 import SwiftData
 
 /// Keeps the app's configuration — what `GET setup` serves: the field
-/// vocabulary (`EnumValue`), the tenant's "My Clients" filters and sorts
-/// (`ClientFilter`, `ClientSort`) and the brand's segments (`ClientSegment`)
+/// vocabulary and the brand's segments and statuses (`FieldValue`), the
+/// tenant's "My Clients" filters and sorts (`ClientFilter`, `ClientSort`)
 /// in SwiftData — and hands back the associate signed in and their store,
 /// which `AppSession` carries. A `@ModelActor`, like the other services, so
 /// its writes run off the main actor.
@@ -31,10 +31,9 @@ actor SetupService {
     @discardableResult
     func synchronize(using client: APIClient) async throws -> (associate: SalesAssociateSnapshot, store: StoreSnapshot?)? {
         let setup: SetupDTO.Response = try await client.send(.setup())
-        try saveVocabulary(setup.enums)
+        try saveValues(setup)
         try saveFilters(setup.clientConfiguration.filters)
         try saveSorts(setup.clientConfiguration.sorts)
-        try saveSegments(setup.clientConfiguration.segments)
         return setup.salesAssociate.map {
             (SalesAssociateSnapshot(dto: $0.snapshot), $0.primaryStore.map(StoreSnapshot.init(dto:)))
         }
@@ -42,8 +41,19 @@ actor SetupService {
 
     // MARK: - Blocks
 
-    private func saveVocabulary(_ payload: EnumsDTO.Response) throws {
-        try modelContext.replace(with: EnumsDTO.rows(from: payload).map(EnumValue.init(dto:)))
+    /// The vocabulary, the segments and the statuses, written together: one
+    /// table, so one replacement — a block written alone would wipe the
+    /// others. The segments' and the statuses' rank is their place in their
+    /// block, the brand's order.
+    private func saveValues(_ setup: SetupDTO.Response) throws {
+        let vocabulary = EnumsDTO.rows(from: setup.enums).map(FieldValue.init(dto:))
+        let segments = setup.clientConfiguration.segments.enumerated().map {
+            FieldValue(dto: $1, key: .clientSegment, rank: $0)
+        }
+        let statuses = setup.clientConfiguration.statuses.enumerated().map {
+            FieldValue(dto: $1, key: .clientStatus, rank: $0)
+        }
+        try modelContext.replace(with: vocabulary + segments + statuses)
     }
 
     /// The filters' rank is their place in the block.
@@ -55,10 +65,5 @@ actor SetupService {
     /// lists them in.
     private func saveSorts(_ sorts: [ClientSortDTO.Response]) throws {
         try modelContext.replace(with: sorts.map(ClientSort.init(dto:)))
-    }
-
-    /// The segments' rank is their place in the block, the brand's order.
-    private func saveSegments(_ segments: [ClientSegmentDTO.Response]) throws {
-        try modelContext.replace(with: segments.enumerated().map { ClientSegment(dto: $1, rank: $0) })
     }
 }

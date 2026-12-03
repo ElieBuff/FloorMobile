@@ -6,9 +6,9 @@
 import SwiftUI
 
 /// What the client likes, on their profile, as the mockup draws it ("Fiche
-/// client — Profile", "Preferences"): what they said, a white tag each,
-/// then what Tolby's intelligence worked out, in its violet, and the line
-/// that says so.
+/// client — Profile", "Preferences"): their sizes and tastes as associates
+/// wrote them, a white tag each, then what Tolby's intelligence worked out
+/// (origin `ai`), in its violet, and the line that says so.
 ///
 /// What Tolby worked out comes in as what the intelligence writes, as the
 /// filters it understood do ("Your description"): each tag's capsule grows
@@ -22,10 +22,18 @@ import SwiftUI
 /// does, growing a little, where the mockup only fades it in — one
 /// modifier for both.
 struct ProfilePreferencesSection: View {
-    /// What the client said they like.
-    let stated: [String]
+    /// The client's tags and who wrote each (`ClientProfile.Details.preferenceTags`).
+    let tags: [(origin: String, text: String)]
+
+    /// What associates wrote.
+    private var stated: [String] {
+        tags.filter { $0.origin != "ai" }.map(\.text)
+    }
+
     /// What Tolby's intelligence worked out from what they bought and asked.
-    let workedOut: [String]
+    private var workedOut: [String] {
+        tags.filter { $0.origin == "ai" }.map(\.text)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -80,13 +88,15 @@ struct ProfilePreferencesSection: View {
 
 // MARK: - Previews
 
-// The mockup's, then a client Tolby worked nothing out for.
+// Sizes and tastes as the dev server writes them, one worked out by Tolby;
+// then a client Tolby worked nothing out for.
 #Preview("Preferences") {
     VStack(spacing: 0) {
-        ProfilePreferencesSection(
-            stated: ["Jacket 48", "Trench 48 regular"], workedOut: ["Trench coats", "Outerwear"]
-        )
-        ProfilePreferencesSection(stated: ["Jacket 48"], workedOut: [])
+        ProfilePreferencesSection(tags: [
+            ("manual", "Shoe 38 EU"), ("manual", "Top M"), ("ai", "Height 168 cm"),
+            ("manual", "Camel"), ("manual", "No polyester"), ("ai", "Cashmere"),
+        ])
+        ProfilePreferencesSection(tags: [("manual", "Shoe 38 EU"), ("manual", "Gold")])
     }
     .padding(.horizontal, AppSpacing.screenInset)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

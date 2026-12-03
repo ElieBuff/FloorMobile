@@ -23,7 +23,7 @@ import SwiftUI
 struct SearchOptionsSampleData: PreviewModifier {
     static func makeSharedContext() throws -> ModelContainer {
         let container = try ModelContainer(
-            for: ClientSort.self, ClientFilter.self, ClientSegment.self,
+            for: ClientSort.self, ClientFilter.self, FieldValue.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let sorts: [(String, String)] = [
@@ -43,8 +43,20 @@ struct SearchOptionsSampleData: PreviewModifier {
             ("VIP", "#1454603D", "#ffffff"), ("VIC", "#14545F", "#ffffff"),
         ]
         for (rank, segment) in coloured.enumerated() {
-            container.mainContext.insert(ClientSegment(
-                code: segment.code, backgroundColorHex: segment.background, textColorHex: segment.text, rank: rank
+            container.mainContext.insert(FieldValue(
+                entityName: "client", field: "segment", value: segment.code, rank: rank,
+                backgroundColorHex: segment.background, textColorHex: segment.text
+            ))
+        }
+        // Statuses in made-up colours — the dev tenant colours none: "New"
+        // and "Recent" coloured, "Awaiting reply" in the app's default badge.
+        let statuses: [(code: String, background: String?, text: String?)] = [
+            ("new", "#14545F", "#ffffff"), ("recent", "#1454601A", "#1D5560"), ("awaitingReply", nil, nil),
+        ]
+        for (rank, status) in statuses.enumerated() {
+            container.mainContext.insert(FieldValue(
+                entityName: "client", field: "status", value: status.code, rank: rank,
+                backgroundColorHex: status.background, textColorHex: status.text
             ))
         }
         let segments: [String] = ["VIC", "VIP", "Repeater", "One Timer"]

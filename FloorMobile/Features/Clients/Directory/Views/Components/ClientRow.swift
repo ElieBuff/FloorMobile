@@ -8,7 +8,7 @@ import SwiftUI
 /// One client in a list, on three lines and without an avatar, as the mockup
 /// has it: the salutation and the name (`ClientItem.displayLabel`, in the
 /// `rowTitle` role), the segment as a tag (`.tagStyle()`) in the brand's colours
-/// (`ClientSegment`), and how to reach them — email and phone on one line
+/// (`FieldValue.tagColors`), and how to reach them — email and phone on one line
 /// (`ClientItem.contactLine`, in the `rowDetail` role).
 ///
 /// Shared by every client list — the pages of a search and the recent
@@ -20,7 +20,7 @@ struct ClientRow: View {
     let client: ClientItem
     /// The brand's segment this client is in, as `GET setup` serves it; `nil`
     /// when the client has none or the brand does not list it.
-    let segment: ClientSegment?
+    let segment: FieldValue?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -28,7 +28,7 @@ struct ClientRow: View {
                 .appFont(.rowTitle)
                 .foregroundStyle(Color(.OnSurface.textPrimary))
             if let segment, let colors = segment.tagColors {
-                Text(segment.code)
+                Text(segment.value)
                     .tagStyle(background: colors.background, foreground: colors.foreground)
             }
             DetailLine(client.contactLine)
@@ -67,7 +67,10 @@ private struct DetailLine: View {
                 id: "1", firstName: "Alice", lastName: "Martinez", segment: "VIC",
                 primaryEmail: "alice.martinez@example.com", primaryPhone: "+33 6 12 34 56 78", salutation: "misses"
             ),
-            segment: ClientSegment(code: "VIC", backgroundColorHex: "#14545F", textColorHex: "#ffffff", rank: 3)
+            segment: FieldValue(
+                entityName: "client", field: "segment", value: "VIC", rank: 3,
+                backgroundColorHex: "#14545F", textColorHex: "#ffffff"
+            )
         )
         // Without a phone: the email alone.
         ClientRow(
@@ -75,12 +78,15 @@ private struct DetailLine: View {
                 id: "2", firstName: "Raphaël", lastName: "Van den Berg", segment: "Connoisseur",
                 primaryEmail: "raphael.vandenberg@example.com", salutation: "mister"
             ),
-            segment: ClientSegment(code: "Connoisseur", backgroundColorHex: "#1454600D", textColorHex: "#2A5A63", rank: 1)
+            segment: FieldValue(
+                entityName: "client", field: "segment", value: "Connoisseur", rank: 1,
+                backgroundColorHex: "#1454600D", textColorHex: "#2A5A63"
+            )
         )
         // A segment the console has not coloured yet: no tag.
         ClientRow(
             client: ClientItem(id: "3", firstName: "Emma", lastName: "Rossi", segment: "Explorer"),
-            segment: ClientSegment(code: "Explorer", backgroundColorHex: nil, textColorHex: nil, rank: 4)
+            segment: FieldValue(entityName: "client", field: "segment", value: "Explorer", rank: 4)
         )
         // Without a salutation, a segment or a way to reach them: the name alone.
         ClientRow(client: ClientItem(id: "4", firstName: "Nina", lastName: "Larsen"), segment: nil)

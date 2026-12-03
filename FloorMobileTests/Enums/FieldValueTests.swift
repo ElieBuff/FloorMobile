@@ -1,5 +1,5 @@
 //
-//  EnumValueTests.swift
+//  FieldValueTests.swift
 //  FloorMobileTests
 //
 
@@ -8,9 +8,9 @@ import SwiftData
 import Testing
 @testable import FloorMobile
 
-@Suite("EnumValue vocabulary")
+@Suite("FieldValue vocabulary")
 @MainActor
-struct EnumValueTests {
+struct FieldValueTests {
 
     @Test("The payload flattens into one row per value, keeping the server's order")
     func flattensPayload() throws {
@@ -51,16 +51,16 @@ struct EnumValueTests {
     @Test("A key's descriptor returns only its own field, in rank order")
     func descriptorFiltersAndSorts() throws {
         let container = try ModelContainer(
-            for: EnumValue.self,
+            for: FieldValue.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
-        context.insert(EnumValue(entityName: "task", field: "reason", value: "SECOND", rank: 1))
-        context.insert(EnumValue(entityName: "task", field: "reason", value: "FIRST", rank: 0))
-        context.insert(EnumValue(entityName: "event", field: "reason", value: "ELSEWHERE", rank: 0))
+        context.insert(FieldValue(entityName: "task", field: "reason", value: "SECOND", rank: 1))
+        context.insert(FieldValue(entityName: "task", field: "reason", value: "FIRST", rank: 0))
+        context.insert(FieldValue(entityName: "event", field: "reason", value: "ELSEWHERE", rank: 0))
         try context.save()
 
-        let options = try context.fetch(EnumValue.descriptor(for: .taskReason))
+        let options = try context.fetch(FieldValue.descriptor(for: .taskReason))
 
         #expect(options.map(\.value) == ["FIRST", "SECOND"])
     }
@@ -72,7 +72,7 @@ struct EnumValueTests {
         let payload = try Fixture.enums()
         let options = EnumsDTO.rows(from: payload)
             .filter { $0.entityName == "event" && $0.field == "meetingType" }
-            .map(EnumValue.init(dto:))
+            .map(FieldValue.init(dto:))
 
         #expect(options.resolved(fallback: MeetingType.selectable) == [.inPerson, .videoCall])
     }
@@ -80,8 +80,8 @@ struct EnumValueTests {
     @Test("A value this build does not know is dropped rather than shown blank")
     func dropsUnknownValues() {
         let options = [
-            EnumValue(entityName: "task", field: "reason", value: "FOLLOW_UP", rank: 0),
-            EnumValue(entityName: "task", field: "reason", value: "STORE_VISIT", rank: 1),
+            FieldValue(entityName: "task", field: "reason", value: "FOLLOW_UP", rank: 0),
+            FieldValue(entityName: "task", field: "reason", value: "STORE_VISIT", rank: 1),
         ]
 
         // `STORE_VISIT` still decodes on a record — as `.other` — it simply
@@ -92,7 +92,7 @@ struct EnumValueTests {
 
     @Test("An empty store falls back to the local list rather than an empty picker")
     func fallsBackWhenEmpty() {
-        let none: [EnumValue] = []
+        let none: [FieldValue] = []
 
         #expect(none.resolved(fallback: Reason.selectable) == Reason.selectable)
         #expect(none.resolved(fallback: MeetingType.selectable) == [.inPerson, .videoCall])
@@ -100,7 +100,7 @@ struct EnumValueTests {
 
     @Test("A field of values the build knows nothing about falls back too")
     func fallsBackWhenNothingIsKnown() {
-        let options = [EnumValue(entityName: "task", field: "reason", value: "STORE_VISIT", rank: 0)]
+        let options = [FieldValue(entityName: "task", field: "reason", value: "STORE_VISIT", rank: 0)]
 
         #expect(options.resolved(fallback: Reason.selectable) == Reason.selectable)
     }

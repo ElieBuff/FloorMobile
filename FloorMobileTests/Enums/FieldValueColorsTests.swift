@@ -1,5 +1,5 @@
 //
-//  ClientSegmentTests.swift
+//  FieldValueColorsTests.swift
 //  FloorMobileTests
 //
 
@@ -7,14 +7,17 @@ import SwiftUI
 import Testing
 @testable import FloorMobile
 
-/// A segment's tag shows only with both its colours readable (decision of
-/// 15/11: no tag otherwise); its dot takes its colours from the tag's; a
-/// segment is found by its code, written the same way.
-@Suite("Client segment")
-struct ClientSegmentTests {
+/// A value's tag has colours only with both of them readable (decision of
+/// 15/11: no segment tag otherwise); its dot takes its colours from the
+/// tag's; a value is found by its code, written the same way, and by its id.
+@Suite("FieldValue colours")
+struct FieldValueColorsTests {
 
-    private static func segment(background: String?, text: String?) -> ClientSegment {
-        ClientSegment(code: "VIC", backgroundColorHex: background, textColorHex: text, rank: 0)
+    private static func segment(background: String?, text: String?) -> FieldValue {
+        FieldValue(
+            entityName: "client", field: "segment", value: "VIC", rank: 0,
+            backgroundColorHex: background, textColorHex: text
+        )
     }
 
     @Test("Both colours read: the tag's fill and text")
@@ -26,7 +29,7 @@ struct ClientSegmentTests {
     }
 
     @Test(
-        "A colour missing or unreadable: no tag",
+        "A colour missing or unreadable: no colours",
         arguments: [
             (nil, "#ffffff"), ("#14545F", nil), (nil, nil), ("#14545F", "white"), ("teal", "#ffffff"),
         ] as [(String?, String?)]
@@ -65,16 +68,26 @@ struct ClientSegmentTests {
 
     // MARK: - Lookup
 
-    @Test("A code finds the segment written the same way; none without a code, for an unknown one, in another case")
+    @Test("A code finds the value written the same way; none without a code, for an unknown one, in another case")
     func namedFindsBySameCode() {
         let segments = [
-            ClientSegment(code: "VIP", backgroundColorHex: nil, textColorHex: nil, rank: 0),
-            ClientSegment(code: "VIC", backgroundColorHex: nil, textColorHex: nil, rank: 1),
+            FieldValue(entityName: "client", field: "segment", value: "VIP", rank: 0),
+            FieldValue(entityName: "client", field: "segment", value: "VIC", rank: 1),
         ]
 
-        #expect(ClientSegment.named("VIC", in: segments)?.rank == 1)
-        #expect(ClientSegment.named(nil, in: segments) == nil)
-        #expect(ClientSegment.named("Repeater", in: segments) == nil)
-        #expect(ClientSegment.named("vic", in: segments) == nil)
+        #expect(FieldValue.named("VIC", in: segments)?.rank == 1)
+        #expect(FieldValue.named(nil, in: segments) == nil)
+        #expect(FieldValue.named("Repeater", in: segments) == nil)
+        #expect(FieldValue.named("vic", in: segments) == nil)
+    }
+
+    @Test("A key and a code give the id the value is stored under")
+    func identifierFromKey() {
+        let status = FieldValue(entityName: "client", field: "status", value: "recent", rank: 0)
+
+        #expect(FieldValue.identifier(for: .clientStatus, value: "recent") == "client.status|recent")
+        #expect(FieldValue.identifier(for: .clientStatus, value: "recent") == status.id)
+        // The same code in another field is another value.
+        #expect(FieldValue.identifier(for: .clientSegment, value: "recent") != status.id)
     }
 }

@@ -184,7 +184,7 @@ struct ClientFilterEditorTests {
         init(answer: @escaping @Sendable (URLRequest) throws -> (Int, Data)) throws {
             // Any model: the clients' service keeps nothing, the others need a store.
             let container = try ModelContainer(
-                for: ClientSegment.self,
+                for: FieldValue.self,
                 configurations: ModelConfiguration(isStoredInMemoryOnly: true)
             )
             let client = APIClient(

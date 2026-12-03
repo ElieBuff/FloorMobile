@@ -1,11 +1,11 @@
 //
-//  EnumValue+Resolving.swift
+//  FieldValue+Resolving.swift
 //  FloorMobile
 //
 
 import Foundation
 
-nonisolated extension Collection where Element == EnumValue {
+nonisolated extension Collection where Element == FieldValue {
 
     /// The server's vocabulary as a list of the local enum — what a picker
     /// offers.
@@ -24,7 +24,7 @@ nonisolated extension Collection where Element == EnumValue {
     /// rather than as missing data.
     ///
     /// ```swift
-    /// @Query(EnumValue.descriptor(for: .eventMeetingType)) private var meetingTypeOptions: [EnumValue]
+    /// @Query(FieldValue.descriptor(for: .eventMeetingType)) private var meetingTypeOptions: [FieldValue]
     /// // …
     /// meetingTypeOptions.resolved(fallback: MeetingType.selectable)
     /// ```

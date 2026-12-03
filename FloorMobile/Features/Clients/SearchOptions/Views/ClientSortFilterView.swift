@@ -13,7 +13,7 @@ import SwiftUI
 /// (`ClientFilterGroup`) — "Powered by Tolby" first, the filters a
 /// description gave, when there are any, then the tenant's filters
 /// (`ClientFilter`) in the server's order, a segment's pill with a dot in
-/// its colours (`ClientSegment`) —; "Show N clients".
+/// its colours (`FieldValue.dotColors`) —; "Show N clients".
 ///
 /// Everything picked goes into a draft (`ClientFilterDraft`, held by
 /// `ClientFilterEditor`), made from the list's options once, in `init` —
@@ -38,7 +38,7 @@ struct ClientSortFilterView: View {
     @Query(sort: \ClientFilter.rank) private var filters: [ClientFilter]
     /// The brand's segments, for the dots of the filter whose values they
     /// are (`segmentDot`).
-    @Query(sort: \ClientSegment.rank) private var segments: [ClientSegment]
+    @Query(FieldValue.descriptor(for: .clientSegment)) private var segments: [FieldValue]
     @Environment(AppSession.self) private var session
     @Environment(AppServices.self) private var services
     @Environment(\.dismiss) private var dismiss
@@ -433,11 +433,11 @@ struct ClientSortFilterView: View {
     /// A segment's content, in the filter whose values are the brand's
     /// segments: its dot, then its name. A value's `label` is its segment's
     /// code; no dot for a segment the brand does not list or has not
-    /// coloured (`ClientSegment.dotColors`), as it has no tag in the list.
+    /// coloured (`FieldValue.dotColors`), as it has no tag in the list.
     private func segmentValueContent(_ value: ClientFilterValue, isPicked: Bool) -> some View {
         // 7 pt between the dot and the name, the mockup's gap in a pill.
         HStack(spacing: 7) {
-            if let colors = ClientSegment.named(value.label, in: segments)?.dotColors {
+            if let colors = FieldValue.named(value.label, in: segments)?.dotColors {
                 segmentDot(colors, isPicked: isPicked)
             }
             Text(value.title)
@@ -445,7 +445,7 @@ struct ClientSortFilterView: View {
     }
 
     /// A segment's dot, before its name in its pill, in the colours its
-    /// segment gives it (`ClientSegment.dotColors`, decision of 18/11): the
+    /// segment gives it (`FieldValue.dotColors`, decision of 18/11): the
     /// tag's background made stronger, ringed inside with a soft edge of its
     /// text colour, so a pale segment still shows without a dark circle. On
     /// a picked pill, the ink, the ring is white at 75 % and outside the dot

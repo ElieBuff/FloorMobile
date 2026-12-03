@@ -22,16 +22,17 @@ nonisolated struct ClientWaitlist: Sendable, Equatable {
         /// What taking it off the list takes.
         let id: String
         /// The product's id at the brand.
-        let productExternalId: String
+        let productId: String
+        /// The variant awaited, by its id at the brand; `nil` when any of the
+        /// product will do.
+        let variantId: String?
         /// The product's name, e.g. "Kensington Heritage Trench Coat".
         let productName: String
-        /// The size or the colour awaited, by its id at the brand; `nil` when
-        /// any of the product will do.
-        let variantExternalId: String?
-        /// That variant's name; `nil` likewise.
-        let variantName: String?
         /// The variant's first image, else the product's; `nil` without one.
         let imageURL: URL?
+        /// What the variant is — its colour, its size —, in the server's
+        /// order; empty when any of the product will do.
+        let spec: [ProductSpec]
         /// Who put it there: `manual`, an associate for the client, or `ai`,
         /// Tolby from their notes and messages — kept as the server writes it.
         let origin: String

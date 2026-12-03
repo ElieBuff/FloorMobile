@@ -14,13 +14,13 @@ struct ClientProfileTests {
 
     /// A line of each list, for a list that is not empty.
     private static let wish = ClientWishlist.Item(
-        id: "w1", productExternalId: "p1", productName: "Gabardine Harrington Jacket",
-        variantExternalId: nil, variantName: nil, imageURL: nil, origin: "manual", availability: "waiting",
+        id: "w1", productId: "p1", variantId: nil, productName: "Gabardine Harrington Jacket",
+        imageURL: nil, spec: [], origin: "manual", availability: "waiting",
         inStockSince: nil, addedAt: Date(timeIntervalSince1970: 0)
     )
     private static let awaited = ClientWaitlist.Item(
-        id: "a1", productExternalId: "p2", productName: "Kensington Heritage Trench Coat",
-        variantExternalId: nil, variantName: nil, imageURL: nil, origin: "manual", availability: "waiting",
+        id: "a1", productId: "p2", variantId: nil, productName: "Kensington Heritage Trench Coat",
+        imageURL: nil, spec: [], origin: "manual", availability: "waiting",
         inStockSince: nil, addedAt: Date(timeIntervalSince1970: 0)
     )
 
@@ -28,9 +28,14 @@ struct ClientProfileTests {
     private static func details(wishes: [ClientWishlist.Item], awaited: [ClientWaitlist.Item]) -> ClientProfile.Details {
         ClientProfile.Details(
             client: ClientItem(id: "c1"), preferences: [], sizes: [], dates: [], household: [],
-            wishlist: ClientWishlist(items: wishes), waitlist: ClientWaitlist(items: awaited)
+            wishlist: ClientWishlist(items: wishes), waitlist: ClientWaitlist(items: awaited),
+            transactions: Self.noTransactions, notes: Self.noNotes
         )
     }
+
+    /// No transaction, and no note.
+    private static let noTransactions = ClientTransactions(items: [], total: 0, totalUnits: 0, totalSpent: 0)
+    private static let noNotes = ClientNotes(items: [], total: 0)
 
     @Test("A new profile has its three parts on their way")
     func startsLoading() {
@@ -134,5 +139,58 @@ struct ClientProfileTests {
         )
 
         #expect(profile.notCompleted == expected)
+    }
+
+    // MARK: - Preferences
+
+    private static func preference(
+        axis: String, value: String?, polarity: String = "likes", text: String? = nil, origin: String = "manual"
+    ) -> PersonPreference {
+        PersonPreference(id: "p", axis: axis, value: value, polarity: polarity, text: text, origin: origin)
+    }
+
+    @Test("A taste liked shows its value with a capital, one disliked says no, an `other` its sentence")
+    func preferenceText() {
+        #expect(Self.preference(axis: "color", value: "camel").displayText == "Camel")
+        #expect(Self.preference(axis: "color", value: "rose gold").displayText == "Rose gold")
+        #expect(Self.preference(axis: "material", value: "polyester", polarity: "dislikes").displayText == "No polyester")
+        #expect(Self.preference(axis: "other", value: nil, text: "Loves jazz").displayText == "Loves jazz")
+        #expect(Self.preference(axis: "other", value: nil).displayText == nil)
+    }
+
+    @Test(
+        "A size: its kind, its value, its system in capitals, centimetres as written, no system for letters",
+        arguments: [
+            ("shoe", "eu", "38", "Shoe 38 EU"), ("outerwear", "it", "42", "Outerwear 42 IT"),
+            ("top", "alpha", "M", "Top M"), ("belt", "cm", "80", "Belt 80 cm"), ("glove", nil, "7", "Glove 7"),
+        ] as [(String, String?, String, String)]
+    )
+    func sizeText(kind: String, system: String?, value: String, expected: String) {
+        let size = PersonSize(id: "s", kind: kind, system: system, value: value, origin: "manual")
+
+        #expect(size.displayText == expected)
+    }
+
+    @Test("The tags: the sizes, then the tastes with something to write, each with who wrote it")
+    func preferenceTagsMerge() {
+        let details = ClientProfile.Details(
+            client: ClientItem(id: "c1"),
+            preferences: [
+                Self.preference(axis: "color", value: "camel"),
+                Self.preference(axis: "other", value: nil),
+                Self.preference(axis: "material", value: "cashmere", origin: "ai"),
+            ],
+            sizes: [
+                PersonSize(id: "s1", kind: "shoe", system: "eu", value: "38", origin: "manual"),
+                PersonSize(id: "s2", kind: "height", system: "cm", value: "168", origin: "ai"),
+            ],
+            dates: [], household: [], wishlist: ClientWishlist(items: []), waitlist: ClientWaitlist(items: []),
+            transactions: Self.noTransactions, notes: Self.noNotes
+        )
+
+        let tags = details.preferenceTags
+
+        #expect(tags.map(\.text) == ["Shoe 38 EU", "Height 168 cm", "Camel", "Cashmere"])
+        #expect(tags.map(\.origin) == ["manual", "ai", "manual", "ai"])
     }
 }

@@ -3,6 +3,7 @@
 //  FloorMobile
 //
 
+import Contacts
 import Foundation
 
 /// A client as the app knows them: their base data, as the server's card
@@ -226,27 +227,37 @@ nonisolated extension ClientItem {
         PersonName.display(first: firstName, last: lastName)
     }
 
-    /// The name to write, the salutation before it: "Mrs Alice Martinez";
-    /// "Alice Martinez" without a salutation this build knows; "Unnamed
-    /// client", alone, when the server has no name — never a blank line, and
-    /// no salutation before the placeholder, which would not read. What every
-    /// row, title and header reads (the salutation everywhere, decision of
-    /// 13/11, to revisit); an avatar keeps `displayName`, so a client with no
-    /// name gets an empty circle rather than the placeholder's initials.
+    /// The name to write, the salutation before it and the last name in
+    /// capitals: "Mrs Alice MARTINEZ"; "Alice MARTINEZ" without a salutation
+    /// this build knows; "Unnamed client", alone, when the server has no
+    /// name — never a blank line, and no salutation before the placeholder,
+    /// which would not read. What every row, title and header reads (the
+    /// salutation everywhere, decision of 13/11, to revisit; the last name in
+    /// capitals, as the mockups write it, 30/11); an avatar keeps
+    /// `displayName`, so a client with no name gets an empty circle rather
+    /// than the placeholder's initials.
     ///
-    /// Built on `salutationLabel` and `displayName`, not on Foundation's
+    /// Built on `salutationLabel` and `PersonName`, not on Foundation's
     /// `PersonNameComponents`, which would compose them too: one rule for a
-    /// name in the app, `PersonName`.
+    /// name in the app.
     var displayLabel: String {
-        guard let displayName else { return String(localized: "Unnamed client") }
-        return [salutationLabel, displayName].compactMap { $0 }.joined(separator: " ")
+        guard let name = PersonName.display(first: firstName, last: lastName?.uppercased()) else {
+            return String(localized: "Unnamed client")
+        }
+        return [salutationLabel, name].compactMap { $0 }.joined(separator: " ")
+    }
+
+    /// The client's address as written on an envelope in its country
+    /// (`Address.formatted`); `nil` when there is none.
+    var displayAddress: String? {
+        address?.formatted
     }
 
     /// How to reach the client, on one line: "alice@example.com · +33 6 12 34
     /// 56 78", either alone when the other is missing, `nil` when neither is
-    /// there. A value left blank counts as missing.
+    /// there.
     var contactLine: String? {
-        let parts = [primaryEmail?.trimmedNonBlank, primaryPhone?.trimmedNonBlank].compactMap { $0 }
+        let parts = [primaryEmail, primaryPhone].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -272,21 +283,27 @@ nonisolated extension ClientItem.Address {
 
     // MARK: - Display
 
-    /// The address as written on an envelope: the street, the postal code and
-    /// the city, the state, the country — named in the device's language when
-    /// the source gave a two-letter code. A line the source left empty is left
-    /// out.
-    var lines: [String] {
-        let place = [postalCode, city]
-            .compactMap { $0 }
-            .filter { !$0.isEmpty }
-            .joined(separator: " ")
-        let countryName = country.map { country in
-            country.count == 2 ? Locale.current.localizedString(forRegionCode: country) ?? country : country
+    /// The address as written on an envelope in its country, a line each:
+    /// the order of the lines, and of the postal code and the city, are
+    /// iOS's for that country, as in Contacts (`CNPostalAddressFormatter`);
+    /// a country the source gave as a two-letter code is named in the
+    /// device's language. `nil` when nothing is left to write.
+    var formatted: String? {
+        let postal = CNMutablePostalAddress()
+        postal.street = street ?? ""
+        postal.postalCode = postalCode ?? ""
+        postal.city = city ?? ""
+        postal.state = state ?? ""
+        if let country {
+            if country.count == 2 {
+                postal.isoCountryCode = country
+                postal.country = Locale.current.localizedString(forRegionCode: country) ?? country
+            } else {
+                postal.country = country
+            }
         }
-        return [street, place, state, countryName]
-            .compactMap { $0 }
-            .filter { !$0.isEmpty }
+        let text = CNPostalAddressFormatter.string(from: postal, style: .mailingAddress)
+        return text.isEmpty ? nil : text
     }
 }
 
@@ -325,9 +342,7 @@ nonisolated extension ClientItem {
     /// (`PhoneContactService`): their names and their phone. `nil` without a
     /// phone, or without any name — a number alone would name no one.
     var phoneContact: PhoneContact? {
-        guard let phone = primaryPhone?.trimmedNonBlank, displayName != nil else { return nil }
-        return PhoneContact(
-            firstName: firstName?.trimmedNonBlank, lastName: lastName?.trimmedNonBlank, phone: phone
-        )
+        guard let phone = primaryPhone, displayName != nil else { return nil }
+        return PhoneContact(firstName: firstName, lastName: lastName, phone: phone)
     }
 }

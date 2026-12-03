@@ -197,7 +197,7 @@ struct ClientEditorView: View {
 #Preview {
     // Any model: the services need a store, the editor reads none.
     let container = try! ModelContainer(
-        for: ClientSegment.self,
+        for: FieldValue.self,
         configurations: ModelConfiguration(isStoredInMemoryOnly: true)
     )
     let client = ClientItem(

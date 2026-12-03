@@ -65,16 +65,26 @@ struct ProfileSectionAddButton: View {
 
     var body: some View {
         Button {} label: {
-            HStack(spacing: 5) {
-                Image(systemName: "plus")
-                Text("Add")
-            }
-            .tagStyle(.medium, background: Color(.Base.paper), foreground: Color(.Base.ink))
-            .frame(minHeight: 44)
-            .contentShape(.rect)
+            ProfileSectionAddLabel()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+/// What "Add" looks like: a plus before the word, in the app's medium tag on
+/// white, in the row's 44 pt for the touch. Drawn here once, for the header's
+/// button (`ProfileSectionAddButton`) and for a section that puts its own
+/// control in the header — a menu of what to add (`WishesSection`).
+struct ProfileSectionAddLabel: View {
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "plus")
+            Text("Add")
+        }
+        .tagStyle(.medium, background: Color(.Base.paper), foreground: Color(.Base.ink))
+        .frame(minHeight: 44)
+        .contentShape(.rect)
     }
 }
 

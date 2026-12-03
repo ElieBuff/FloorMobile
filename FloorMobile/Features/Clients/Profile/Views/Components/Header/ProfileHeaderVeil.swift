@@ -17,10 +17,13 @@ import SwiftUI
 ///
 /// In two places, because a veil goes over what scrolls and under the
 /// buttons, and the buttons are not all in one layer:
-/// - `.bar`, over the page (`ClientProfileView`): from the top of the screen
-///   to the bar's bottom, with a fade below it that stops short of the
-///   actions as they come up (`ProfileHeaderScroll.veilFade`). The bar's own
-///   buttons are iOS's, above it.
+/// - `.bar`, behind the client's name (`ClientProfileView`): from the top of
+///   the screen to the bar's bottom, with a fade below it that stops short
+///   of the actions as they come up (`ProfileHeaderScroll.veilFade`). Drawn
+///   with the header, which stands over the rest of the page, and held at
+///   the screen's top as it is drawn (`visualEffect`): over the page, it
+///   would cover the name, which goes up into the bar in the page
+///   (`ProfileHeaderName`). The bar's own buttons are iOS's, above it.
 /// - `.actions`, behind the actions (`ProfileActionsSection`): from the line
 ///   they pin on — where the bar's veil stops —, over the small buttons and
 ///   8 pt past them, then fading over 36 pt.
@@ -55,9 +58,17 @@ struct ProfileHeaderVeil: View {
         switch place {
         case .bar:
             if scroll.veilProgress > 0 {
-                veil(height: scroll.barsHeight, fade: scroll.veilFade)
-                    .ignoresSafeArea(edges: .top)
+                let barsHeight = scroll.barsHeight
+                veil(height: barsHeight, fade: scroll.veilFade)
+                    .frame(width: scroll.visibleSize.width)
                     .opacity(scroll.veilProgress)
+                    // To the screen's top-left corner, whatever the page
+                    // does: the scroll view's space starts under the bars,
+                    // and follows the page when it is pushed.
+                    .visualEffect { content, proxy in
+                        let origin = proxy.frame(in: .scrollView).origin
+                        return content.offset(x: -origin.x, y: -origin.y - barsHeight)
+                    }
             }
         case .actions:
             // How near the bar the actions are, over the last stretch the

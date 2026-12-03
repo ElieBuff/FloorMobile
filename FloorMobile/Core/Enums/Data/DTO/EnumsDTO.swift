@@ -39,7 +39,7 @@ nonisolated enum EnumsDTO {
     }
 }
 
-nonisolated extension EnumValue {
+nonisolated extension FieldValue {
     convenience init(dto: EnumsDTO.Row) {
         self.init(entityName: dto.entityName, field: dto.field, value: dto.value, rank: dto.rank)
     }

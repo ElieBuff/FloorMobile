@@ -50,9 +50,8 @@ nonisolated struct LocalStore: Sendable {
         try context.delete(model: AgendaEvent.self)
         try context.delete(model: AgendaTask.self)
         try context.delete(model: ClientFilter.self)
-        try context.delete(model: ClientSegment.self)
         try context.delete(model: ClientSort.self)
-        try context.delete(model: EnumValue.self)
+        try context.delete(model: FieldValue.self)
         try context.save()
     }
 

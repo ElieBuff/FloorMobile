@@ -226,8 +226,8 @@ struct ClientItemTests {
     }
 
     @Test(
-        "The name reads with its salutation before it; without one this build knows, the name alone",
-        arguments: [("misses", "Mrs Alice Martinez"), ("doctor", "Alice Martinez"), (nil, "Alice Martinez")]
+        "The name reads with its salutation before it, the last name in capitals; without one this build knows, the name alone",
+        arguments: [("misses", "Mrs Alice MARTINEZ"), ("doctor", "Alice MARTINEZ"), (nil, "Alice MARTINEZ")]
             as [(String?, String)]
     )
     func displayLabelWithSalutation(salutation: String?, label: String) {
@@ -241,16 +241,16 @@ struct ClientItemTests {
         #expect(ClientItem(id: "1", salutation: "misses").displayLabel == String(localized: "Unnamed client"))
     }
 
-    @Test("Email and phone share one line; either alone when the other is missing or blank; none, no line")
+    @Test("Email and phone share one line; either alone when the other is missing; none, no line")
     func contactLine() {
         let both = ClientItem(id: "1", primaryEmail: "alice@example.com", primaryPhone: "+33 6 12 34 56 78")
-        let emailOnly = ClientItem(id: "1", primaryEmail: "alice@example.com", primaryPhone: "  ")
-        let phoneOnly = ClientItem(id: "1", primaryPhone: " +33 6 12 34 56 78 ")
+        let emailOnly = ClientItem(id: "1", primaryEmail: "alice@example.com")
+        let phoneOnly = ClientItem(id: "1", primaryPhone: "+33 6 12 34 56 78")
 
         #expect(both.contactLine == "alice@example.com · +33 6 12 34 56 78")
         #expect(emailOnly.contactLine == "alice@example.com")
         #expect(phoneOnly.contactLine == "+33 6 12 34 56 78")
-        #expect(ClientItem(id: "1", primaryEmail: "", primaryPhone: nil).contactLine == nil)
+        #expect(ClientItem(id: "1").contactLine == nil)
     }
 
     @Test("A language reads as its name in the device's language")
@@ -259,31 +259,43 @@ struct ClientItemTests {
         #expect(ClientItem(id: "1").languageName == nil)
     }
 
-    @Test("An address reads line by line, the postal code beside the city and the country named")
-    func addressLines() {
-        #expect(Self.address.lines == ["Rua Garrett 50", "1200-204 Lisboa", Locale.current.localizedString(forRegionCode: "PT")!])
+    @Test("An address reads a line each, the postal code beside the city and the country named")
+    func displayAddress() {
+        let country = Locale.current.localizedString(forRegionCode: "PT")!
+        #expect(ClientItem(id: "1", address: Self.address).displayAddress == "Rua Garrett 50\n1200-204 Lisboa\n\(country)")
     }
 
-    @Test("An address leaves out what the source left empty, and keeps a country it wrote as a name")
-    func addressSkipsEmptyLines() {
+    @Test("An address reads in its country's order: in the United States, the city before the state and the zip code")
+    func displayAddressInItsCountrysOrder() throws {
+        let address = ClientItem.Address(street: "1 Main Street", postalCode: "62704", city: "Springfield", state: "IL", country: "US")
+        let written = try #require(ClientItem(id: "1", address: address).displayAddress)
+        let city = try #require(written.range(of: "Springfield"))
+        let zip = try #require(written.range(of: "62704"))
+
+        #expect(city.lowerBound < zip.lowerBound)
+    }
+
+    @Test("An address leaves out what the source left empty, and keeps a country it wrote as a name; none, no address")
+    func displayAddressSkipsEmptyLines() {
         let address = ClientItem.Address(street: "", postalCode: nil, city: "Lisboa", state: nil, country: "Portugal")
 
-        #expect(address.lines == ["Lisboa", "Portugal"])
+        #expect(ClientItem(id: "1", address: address).displayAddress == "Lisboa\nPortugal")
+        #expect(ClientItem(id: "1").displayAddress == nil)
+        #expect(ClientItem(id: "1", address: ClientItem.Address()).displayAddress == nil)
     }
 
     // MARK: - Phone contact
 
-    @Test("A client's phone contact takes their names and their phone, without the spaces around them")
+    @Test("A client's phone contact takes their names and their phone")
     func phoneContact() {
-        let client = ClientItem(id: "1", firstName: " Diego ", lastName: "Ramos", primaryPhone: " +44 7700 900321 ")
+        let client = ClientItem(id: "1", firstName: "Diego", lastName: "Ramos", primaryPhone: "+44 7700 900321")
 
         #expect(client.phoneContact == PhoneContact(firstName: "Diego", lastName: "Ramos", phone: "+44 7700 900321"))
     }
 
-    @Test("Without a phone, or with a blank one, a client has no phone contact")
+    @Test("Without a phone, a client has no phone contact")
     func phoneContactNeedsAPhone() {
         #expect(ClientItem(id: "1", firstName: "Diego", lastName: "Ramos").phoneContact == nil)
-        #expect(ClientItem(id: "1", firstName: "Diego", lastName: "Ramos", primaryPhone: "  ").phoneContact == nil)
     }
 
     @Test("With a phone but no name at all, a client has no phone contact; one name is enough")

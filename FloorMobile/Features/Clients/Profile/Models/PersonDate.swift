@@ -18,7 +18,7 @@ import Foundation
 ///
 /// Its kind, precision and origin are kept as the server writes them, in
 /// text: a value a later server adds passes as it is. The kinds and
-/// precisions an associate can pick come from `GET setup` (`EnumValue`,
+/// precisions an associate can pick come from `GET setup` (`FieldValue`,
 /// `date.kind` and `date.precision`).
 nonisolated struct PersonDate: Identifiable, Sendable, Equatable {
     /// What removing the date takes.
